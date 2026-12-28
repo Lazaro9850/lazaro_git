@@ -1,0 +1,56 @@
+import { FERRAMENTAS, LINGUAGENS, PERFIL, PROJETOS, TRAJETORIA } from "@/dados"
+
+/** Versão de uma página A4: só aparece ao imprimir ou salvar em PDF. */
+export function Curriculo() {
+  return (
+    <article className="hidden text-[10.5pt] leading-snug text-black print:block">
+      <h1 className="text-[26pt] leading-none font-black tracking-tight">
+        {PERFIL.nome}
+      </h1>
+      <p className="mt-1.5 text-[13pt] font-semibold">{PERFIL.titulo}</p>
+      <p className="mt-2">
+        {PERFIL.email}
+        <br />
+        {PERFIL.site.replace("https://", "")}
+        <br />
+        {PERFIL.github.replace("https://", "")}
+        <br />
+        {decodeURI(PERFIL.linkedin).replace("https://www.", "")}
+      </p>
+
+      <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
+        Experiência e formação
+      </h2>
+      {TRAJETORIA.map(({ titulo, lugar, situacao }) => (
+        <div key={lugar} className="mt-3 flex justify-between gap-4">
+          <div>
+            <h3 className="font-bold">{titulo}</h3>
+            <p>{lugar}</p>
+          </div>
+          <p>{situacao}</p>
+        </div>
+      ))}
+
+      <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
+        Linguagens e ferramentas
+      </h2>
+      <p className="mt-3">
+        {[...LINGUAGENS.map(({ nome }) => nome), ...FERRAMENTAS].join(", ")}
+      </p>
+
+      <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
+        Projetos
+      </h2>
+      {PROJETOS.map(({ nome, descricao, tecnologias, links }) => (
+        <div key={nome} className="mt-3 break-inside-avoid">
+          <h3 className="font-bold">{nome}</h3>
+          <p>{descricao}</p>
+          <p className="mt-0.5 text-[9.5pt]">
+            {tecnologias.join(", ")}.{" "}
+            {links.at(-1)!.href.replace("https://", "")}
+          </p>
+        </div>
+      ))}
+    </article>
+  )
+}

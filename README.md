@@ -5,7 +5,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-0B1120?logo=tailwindcss&logoColor=38BDF8)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
-Meu site pessoal, com os projetos que desenvolvi e formas de contato.
+Meu site pessoal: trajetória, linguagens, projetos e contato.
 
 **[Ver o site](https://lazaro9850.github.io/lazaro_git/)**
 
@@ -13,12 +13,13 @@ Meu site pessoal, com os projetos que desenvolvi e formas de contato.
 
 ## Destaques
 
-O site imita um aparelho: corpo cinza, teclas que afundam e telas escuras. Cada projeto é uma tela que funciona.
+O site é o meu currículo. Trabalho, faculdade, curso técnico e projetos são quatro linhas coloridas, como em um mapa de
+metrô, que atravessam a página e param em cada etapa.
 
-- **DeskDeck**: as teclas trocam as telas do tablet, e o volume mostra o toque passando pelo cabo USB
-- **Salários**: a mediana real de cada senioridade
-- **System Msg**: uma amostra do chat entre duas janelas
-- **Beecrowd**: a mesma solução em Python e em Java
+- **Currículo em PDF**: o botão gera uma versão de uma página A4 com os mesmos dados do site
+- **Menu de comandos**: <kbd>Ctrl</kbd> + <kbd>K</kbd> leva a qualquer seção ou ação
+- **Python e Java lado a lado**: a mesma solução do Beecrowd nas duas linguagens
+- **Projetos com filtro** por tecnologia
 
 Tem tema claro e escuro, funciona no celular e pode ser usado só pelo teclado.
 
@@ -26,14 +27,19 @@ Tem tema claro e escuro, funciona no celular e pode ser usado só pelo teclado.
 
 ```
 src/
+├── dados.ts                textos, trajetória e projetos: o site e o PDF saem daqui
 ├── App.tsx                 ordem das seções
-├── index.css               cores e fontes
-├── components/             uma parte da página por arquivo
-│   ├── aparelho.tsx        tela e teclas, usadas em todos os projetos
+├── index.css               cores, fonte e impressão
+├── secoes/                 uma seção da página por arquivo
+├── components/
+│   ├── linhas.tsx          linhas coloridas e paradas
+│   ├── menu.tsx            menu de comandos
 │   └── ui/                 componentes do shadcn/ui, adaptados
 ├── codigos/                soluções do Beecrowd mostradas no site
-└── img/                    foto e telas do DeskDeck
+└── img/                    foto e telas dos projetos
 ```
+
+Para atualizar o currículo, basta editar [`src/dados.ts`](src/dados.ts).
 
 ## Como executar
 
