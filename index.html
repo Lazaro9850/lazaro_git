@@ -1,181 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icone.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lázaro Gabriel, desenvolvedor Python e Java</title>
-    <meta name="description" content="Portfólio de Lázaro Gabriel, desenvolvedor Python e Java em busca de uma vaga como júnior.">
-    <meta name="theme-color" content="#cbd7e3">
-    <meta property="og:title" content="Lázaro Gabriel, desenvolvedor Python e Java">
-    <meta property="og:description" content="Conheça o DeskDeck e outros projetos.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://lazaro9850.github.io/lazaro_git/">
-    <meta property="og:image" content="https://lazaro9850.github.io/lazaro_git/img/deskdeck-painel.webp">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23131c31'/><path d='M11 7v18h11' fill='none' stroke='white' stroke-width='4'/></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono&display=swap">
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-    <a class="pular" href="#projetos">Pular para os projetos</a>
-
-    <!-- ===== Início ===== -->
-    <div class="inicio">
-        <header class="topo limite">
-            <a class="marca" href="#inicio">Lázaro Gabriel</a>
-            <nav aria-label="Principal">
-                <a href="#projetos">Projetos</a>
-                <a href="#sobre">Sobre</a>
-                <a href="#contato">Contato</a>
-            </nav>
-        </header>
-
-        <section id="inicio" class="apresentacao limite">
-            <div class="apresentacao-texto">
-                <h1>Faço um tablet de 2012 controlar um PC.</h1>
-                <p>
-                    Sou o Lázaro, desenvolvedor Python e Java e estudante de Desenvolvimento de Sistemas.
-                    Estou em busca de uma vaga como júnior.
-                </p>
-                <div class="botoes">
-                    <a class="botao" href="#projetos">Ver projetos</a>
-                    <a class="botao contorno" href="#contato">Falar comigo</a>
-                </div>
-            </div>
-            <div class="foto">
-                <img src="img/lazaro.jpg" width="775" height="1272" alt="Lázaro sorrindo em frente ao espelho, de camisa branca e com o paletó no ombro">
-            </div>
-        </section>
-    </div>
-
-    <main id="projetos">
-
-        <!-- ===== DeskDeck: as abas do tablet funcionam (js/main.js) ===== -->
-        <section class="deskdeck" aria-labelledby="titulo-deskdeck">
-            <div class="limite deskdeck-grade">
-                <div class="deskdeck-texto">
-                    <h2 id="titulo-deskdeck">DeskDeck</h2>
-                    <p>
-                        Transforma um tablet Android antigo em painel de mesa para o PC, com assistente de voz em
-                        português. Funciona pelo cabo USB, sem nuvem e sem root.
-                    </p>
-
-                    <div class="abas" role="tablist" aria-label="Telas do DeskDeck">
-                        <button role="tab" id="aba-painel" data-tela="painel" aria-controls="tela" aria-selected="true">Painel</button>
-                        <button role="tab" id="aba-apps" data-tela="apps" aria-controls="tela" aria-selected="false" tabindex="-1">Apps</button>
-                        <button role="tab" id="aba-processos" data-tela="processos" aria-controls="tela" aria-selected="false" tabindex="-1">Processos</button>
-                        <button role="tab" id="aba-jarvis" data-tela="jarvis" aria-controls="tela" aria-selected="false" tabindex="-1">Jarvis</button>
-                    </div>
-                    <p id="legenda" class="legenda" aria-live="polite">CPU, GPU, memória, disco e rede em tempo real, com controles de música e volume.</p>
-
-                    <p class="tecnologias">Python, Java, Android, PowerShell</p>
-                    <a class="link" href="https://github.com/Lazaro9850/Deskdeck">Ver o código do DeskDeck</a>
-                </div>
-
-                <div class="tablet" id="tela" role="tabpanel" aria-labelledby="aba-painel">
-                    <img id="tela-imagem" src="img/deskdeck-painel.webp" width="800" height="480" alt="Tela Painel do DeskDeck">
-                    <!-- Áreas clicáveis por cima das abas que aparecem na imagem -->
-                    <div class="toques" aria-hidden="true">
-                        <span data-tela="apps"></span>
-                        <span data-tela="painel"></span>
-                        <span data-tela="processos"></span>
-                        <span data-tela="jarvis"></span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== Outros projetos ===== -->
-        <div class="limite outros">
-            <article class="projeto largo">
-                <a href="https://github.com/Lazaro9850/imersao_dados_python" tabindex="-1" aria-hidden="true">
-                    <img src="img/salarios.webp" width="1200" height="864" loading="lazy" alt="">
-                </a>
-                <h2>Salários na Área de Dados</h2>
-                <p>
-                    Dashboard com 133 mil registros de salários. Dá para filtrar por ano, senioridade e contrato,
-                    e comparar o mesmo cargo entre países.
-                </p>
-                <p class="tecnologias">Python, Streamlit, pandas, Plotly</p>
-                <a class="link" href="https://github.com/Lazaro9850/imersao_dados_python">Ver o código do dashboard</a>
-            </article>
-
-            <article class="projeto">
-                <a href="https://lazaro9850.github.io/System_Msg/" tabindex="-1" aria-hidden="true">
-                    <img src="img/system-msg.webp" width="860" height="750" loading="lazy" alt="">
-                </a>
-                <h2>System Msg</h2>
-                <p>
-                    Chat em tempo real entre abas do navegador. O servidor original saiu do ar, então reescrevi
-                    para funcionar sem nenhum.
-                </p>
-                <p class="tecnologias">HTML, CSS, JavaScript</p>
-                <a class="link" href="https://lazaro9850.github.io/System_Msg/">Testar o chat</a>
-                <a class="link" href="https://github.com/Lazaro9850/System_Msg">Ver o código</a>
-            </article>
-
-            <article class="projeto beecrowd">
-                <div>
-                    <h2>Beecrowd</h2>
-                    <p>
-                        64 problemas de lógica resolvidos em Python, 27 deles também em Java. Gosto de ver como cada
-                        linguagem chega à mesma resposta.
-                    </p>
-                    <p class="tecnologias">Python, Java, GitHub Actions</p>
-                    <a class="link" href="https://github.com/Lazaro9850/Beecrowd">Ver as soluções</a>
-                </div>
-                <figure>
-                    <figcaption>Problema 1016, Distância, em Python</figcaption>
-                    <pre tabindex="0"><code>d = int(input())
-
-m = d * 2
-
-print(m, "minutos")</code></pre>
-                </figure>
-                <figure>
-                    <figcaption>O mesmo problema em Java</figcaption>
-                    <pre tabindex="0"><code>Scanner sc = new Scanner(System.in);
-int x = sc.nextInt();
-int y = x * 2;
-
-System.out.printf("%d minutos\n", y);</code></pre>
-                </figure>
-            </article>
-        </div>
-    </main>
-
-    <!-- ===== Sobre ===== -->
-    <section id="sobre" class="sobre">
-        <div class="limite sobre-grade">
-            <h2>Sobre mim</h2>
-            <div>
-                <p>
-                    Gosto de explorar linguagens diferentes para entender como cada uma resolve o mesmo problema e
-                    aproveitar o melhor de cada uma. Meu foco é programação e construção de lógica.
-                </p>
-                <dl>
-                    <div><dt>Back-end</dt><dd>Python, Java, Django, Django REST</dd></div>
-                    <div><dt>Front-end</dt><dd>HTML, CSS, JavaScript</dd></div>
-                    <div><dt>Dados e ferramentas</dt><dd>PostgreSQL, Git</dd></div>
-                </dl>
-            </div>
-        </div>
-    </section>
-
-    <!-- ===== Contato ===== -->
-    <footer id="contato" class="contato">
-        <div class="limite">
-            <h2>Tem uma vaga ou uma ideia? Me escreva.</h2>
-            <a class="email" href="mailto:lazaropessoal9850@gmail.com">lazaropessoal9850@gmail.com</a>
-            <ul>
-                <li><a href="https://wa.me/553898504294?text=Ol%C3%A1%2C%20vim%20do%20seu%20site!">WhatsApp</a></li>
-                <li><a href="https://www.linkedin.com/in/l%C3%A1zaro-cardoso-8513a1369/">LinkedIn</a></li>
-                <li><a href="https://github.com/Lazaro9850">GitHub</a></li>
-            </ul>
-        </div>
-    </footer>
-
-    <script src="js/main.js"></script>
-</body>
+    <meta name="description" content="Portfólio de Lázaro Gabriel, desenvolvedor Python e Java em busca de uma vaga como júnior." />
+    <meta property="og:title" content="Lázaro Gabriel, desenvolvedor Python e Java" />
+    <meta property="og:description" content="Conheça o DeskDeck e outros projetos." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lazaro9850.github.io/lazaro_git/" />
+    <meta property="og:image" content="https://lazaro9850.github.io/lazaro_git/img/deskdeck-painel.webp" />
+    <script>
+      // Aplica o tema antes de desenhar, para a página não piscar.
+      try {
+        const tema = localStorage.getItem("portfolio:tema")
+        const escuro = tema === "dark" || (tema !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.classList.toggle("dark", escuro)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
