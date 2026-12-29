@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
 
 import type { TomTecla } from "@/dados"
+import { TOQUES } from "@/lib/som"
 
 type Tecla = { nome: string; tamanho: number; tom: TomTecla }
 
@@ -137,7 +138,7 @@ export async function criarTeclado(
       peca.position.set(x + tamanho / 2, SOLTA, z - (fundo - 1) / 2)
       grupo.add(peca)
       x += tamanho
-      return { nome, peca, corpo, y: SOLTA, alvo: SOLTA }
+      return { nome, tamanho, peca, corpo, y: SOLTA, alvo: SOLTA }
     })
   })
 
@@ -161,6 +162,8 @@ export async function criarTeclado(
   const olhar = new T.Vector2()
   let sobre: (typeof teclas)[number] | undefined
   let ligado = false
+  /** De 0 a 1, quanto do teclado já caiu no lugar. */
+  let montado = 0
   let pedido = 0
   let inicio = 0
   let anterior = 0
@@ -178,7 +181,11 @@ export async function criarTeclado(
   function apertar(tecla: (typeof teclas)[number]) {
     tecla.alvo = APERTADA
     aoApertar(tecla.nome)
-    setTimeout(() => (tecla.alvo = tecla === sobre ? TOCADA : SOLTA), 170)
+    TOQUES.apertar(tecla.tamanho)
+    setTimeout(() => {
+      tecla.alvo = tecla === sobre ? TOCADA : SOLTA
+      TOQUES.soltar(tecla.tamanho)
+    }, 150)
   }
   function passar(tecla: typeof sobre) {
     if (tecla === sobre) return
@@ -188,6 +195,7 @@ export async function criarTeclado(
     if (tecla) {
       tecla.alvo = TOCADA
       aoApertar(tecla.nome)
+      TOQUES.passar(tecla.tamanho)
     }
   }
   const mover = (e: PointerEvent) => {
@@ -230,12 +238,11 @@ export async function criarTeclado(
     grupo.rotation.z = -0.1 + (calmo ? 0 : Math.sin(t * 0.7) * 0.015)
     teclas.forEach((tecla, i) => {
       // As teclas caem no lugar, uma por uma.
-      const falta = calmo
-        ? 0
-        : 1 - Math.min(1, Math.max(0, (t - i * 0.07) / 0.6))
+      const vez = (i / teclas.length) * 0.6
+      const falta = 1 - Math.min(1, Math.max(0, (montado - vez) / 0.4))
       tecla.y += (tecla.alvo - tecla.y) * (1 - Math.exp(-passou / 45))
       tecla.peca.position.y = tecla.y + falta ** 3 * 5
-      tecla.peca.visible = falta < 1
+      tecla.peca.visible = falta < 0.99
     })
     tela.render(cena, camera)
   }
@@ -259,8 +266,13 @@ export async function criarTeclado(
   window.addEventListener("keydown", digitar)
 
   return {
-    /** Liga quando a cena aparece e desliga, para poupar bateria, quando ela some. */
-    ligar(sim: boolean) {
+    /**
+     * Quanto do teclado já caiu no lugar, de 0 a 1. Segue a rolagem, e em 0 para de desenhar
+     * para poupar bateria.
+     */
+    montar(quanto: number) {
+      montado = quanto
+      const sim = quanto > 0
       if (sim === ligado) return
       ligado = sim
       cancelAnimationFrame(pedido)

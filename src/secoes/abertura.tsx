@@ -1,57 +1,66 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowDownIcon, FileDownIcon } from "lucide-react"
-import { motion, useMotionValueEvent, useScroll } from "motion/react"
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react"
 
 import { Areia } from "@/components/areia"
 import { Teclado } from "@/components/teclado"
 import { LinhaAcao } from "@/components/linha-acao"
 import { PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
+import { assentar, mudanca, PERCURSO } from "@/lib/rolagem"
 import { cn } from "@/lib/utils"
 
 const NOME = "manchete absolute text-[27vw]"
-const SUAVE = [0.4, 0, 0.2, 1] as const
-
-/** Cenas: 0 é o nome, 1 a carreira e 2 as tecnologias. */
-const TROCAS = [0.2, 0.62]
-
-/** Quando a areia de cada camada já assentou, da mais nova para a base. */
-const ASSENTA = [2.1, 1.65, 1.2]
+/** Quando cada texto da carreira aparece: logo que a areia da camada dele assenta. */
+const ASSENTA = [0.8, 0.72, 0.64]
 
 const listar = (itens: string[]) => new Intl.ListFormat("pt-BR").format(itens)
 
 /**
- * Parte da abertura que só aparece em algumas cenas. A rolagem escolhe a cena, mas quem
- * dita o ritmo é o relógio: um tranco na rodinha do mouse não acelera a passagem.
+ * Parte da abertura que só aparece em um trecho da mudança. Tudo sai de `muda`, que segue a
+ * rolagem: subir a página desfaz na mesma medida o que descer fez.
  */
 function Cena({
-  visivel,
-  x = 0,
+  muda,
+  entra = [-2, -1],
+  sai = [8, 9],
+  de = 0,
+  para = 0,
   y = 0,
-  atraso = 0.6,
-  saida = 1.2,
+  ativa,
   className,
   children,
 }: {
-  visivel: boolean
-  /** De onde vem e para onde vai, em relação ao lugar. */
-  x?: string | number
-  y?: string | number
-  atraso?: number
-  saida?: number
+  muda: MotionValue<number>
+  entra?: [number, number]
+  sai?: [number, number]
+  /** Deslocamento lateral na saída, em centésimos da largura da tela. */
+  para?: number
+  /** Deslocamento vertical na entrada e na saída, em pixels. */
+  de?: number
+  y?: number
+  ativa: boolean
   className?: string
   children: ReactNode
 }) {
+  const trechos = [...entra, ...sai]
+  const opacity = useTransform(muda, trechos, [0, 1, 1, 0])
+  const lado = useTransform(muda, sai, [0, para])
+  const x = useMotionTemplate`${lado}vw`
+  const alto = useTransform(muda, trechos, [de, 0, 0, y])
   return (
     <motion.div
-      initial={false}
       // Fora da cena, os links não recebem clique nem foco.
-      inert={!visivel}
-      animate={visivel ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x, y }}
-      transition={{
-        duration: visivel ? 1.4 : saida,
-        delay: visivel ? atraso : 0,
-        ease: SUAVE,
-      }}
+      inert={!ativa}
+      style={{ opacity, x, y: alto }}
       className={cn("pointer-events-none absolute inset-0", className)}
     >
       {children}
@@ -62,33 +71,65 @@ function Cena({
 /** Fica presa na tela enquanto a página rola: a foto não sai do lugar. */
 export function Abertura() {
   const ref = useRef<HTMLElement>(null)
+  const calmo = Boolean(useReducedMotion())
+  /** Tela mais perto de estar pronta: só ela recebe cliques. */
   const [cena, setCena] = useState(0)
   /**
-   * O teclado 3D é montado quando a areia já assentou, para não travar a animação. Quem rola
-   * direto até ele espera a montagem lá.
+   * O teclado 3D é montado quando a página está parada, para não travar a animação. Quem
+   * rola direto até ele espera a montagem lá.
    */
   const [pronto, setPronto] = useState(false)
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   })
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    setCena(TROCAS.filter((troca) => p >= troca).length)
+  const alvo = useTransform(scrollYProgress, (p) => {
+    const lugar = mudanca(p * PERCURSO)
+    return calmo ? Math.round(lugar) : lugar
   })
+  // Uma mola sem balanço amacia os degraus da rodinha do mouse.
+  const mola = useSpring(alvo, {
+    stiffness: 260,
+    damping: 36,
+    mass: 0.5,
+    restDelta: 0.0004,
+  })
+  const muda = calmo ? alvo : mola
+  useMotionValueEvent(muda, "change", (m) =>
+    setCena(m < 0.2 ? 0 : m > 1.8 ? 2 : 1)
+  )
 
   useEffect(() => {
-    if (cena === 2 || pronto) return
-    const espera = setTimeout(() => setPronto(true), 3200)
-    return () => clearTimeout(espera)
-  }, [cena, pronto])
+    if (!calmo) return assentar(ref.current!)
+  }, [calmo])
+
+  useEffect(() => {
+    if (pronto) return
+    let espera = 0
+    const adiar = () => {
+      clearTimeout(espera)
+      espera = window.setTimeout(() => setPronto(true), 3200)
+    }
+    adiar()
+    const parar = muda.on("change", adiar)
+    return () => {
+      clearTimeout(espera)
+      parar()
+    }
+  }, [muda, pronto])
 
   return (
-    <section ref={ref} id="inicio" className="relative h-[300svh]">
-      <span id="carreira" className="absolute top-[72svh]" />
-      <span id="tecnologias" className="absolute top-[166svh]" />
+    <section
+      ref={ref}
+      id="inicio"
+      className="relative"
+      style={{ height: `${PERCURSO + 100}svh` }}
+    >
+      <span id="carreira" className="absolute top-[126svh]" />
+      <span id="tecnologias" className="absolute top-[270svh]" />
       <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden baixa:min-h-0">
         <h1 className="sr-only">{PERFIL.nome}</h1>
-        <Cena visivel={cena === 0} x="-7vw">
+        <Cena muda={muda} ativa={cena === 0} sai={[0, 0.5]} para={-48}>
           <p
             aria-hidden="true"
             className="animate-in duration-1500 ease-out fade-in-0 slide-in-from-left-10"
@@ -104,9 +145,15 @@ export function Abertura() {
           </p>
         </Cena>
 
-        <Areia forma={cena} />
+        <Areia muda={muda} forma={cena} />
 
-        <Cena visivel={cena === 0} x="7vw" className="z-10">
+        <Cena
+          muda={muda}
+          ativa={cena === 0}
+          sai={[0, 0.5]}
+          para={48}
+          className="z-10"
+        >
           {/* Na frente da foto, na altura da camisa: não cobre o rosto. */}
           <p
             aria-hidden="true"
@@ -123,7 +170,13 @@ export function Abertura() {
           </p>
         </Cena>
 
-        <Cena visivel={cena === 0} y={-16} atraso={1.6} className="z-20">
+        <Cena
+          muda={muda}
+          ativa={cena === 0}
+          sai={[0, 0.2]}
+          y={-24}
+          className="z-20"
+        >
           <div className="pointer-events-auto absolute inset-x-[4vw] top-18 larga:inset-x-auto larga:top-auto larga:bottom-[13svh] larga:left-[3vw] larga:w-[21vw] baixa:bottom-[4svh] baixa:w-[21rem]">
             <p className="text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.25rem,1.9vw,2rem)]/tight">
               {PERFIL.titulo}
@@ -179,7 +232,15 @@ export function Abertura() {
 
         {/* Os textos ficam sobre as camadas de areia: as alturas vêm de lib/camadas. */}
         <div aria-hidden="true" className="pointer-events-none">
-          <Cena visivel={cena === 1} y={-16} className="z-10">
+          <Cena
+            muda={muda}
+            ativa={cena === 1}
+            entra={[0.82, 0.97]}
+            sai={[1.02, 1.16]}
+            de={-16}
+            y={-16}
+            className="z-10"
+          >
             <div className="absolute inset-x-[4vw] top-17 larga:inset-x-[3vw] larga:top-[max(5.5rem,9svh)] baixa:top-16">
               <p className="text-[6.8vw]/none font-extrabold tracking-tight md:text-5xl larga:text-[min(4vw,7.5svh)] baixa:text-2xl">
                 Minha carreira até aqui
@@ -190,10 +251,12 @@ export function Abertura() {
             {TRAJETORIA.map(({ palavra, situacao, titulo, texto }, i) => (
               <Cena
                 key={palavra}
-                visivel={cena === 1}
+                muda={muda}
+                ativa={cena === 1}
+                entra={[ASSENTA[i], ASSENTA[i] + 0.17]}
+                sai={[1.02, 1.16]}
+                de={-28}
                 y={-28}
-                atraso={ASSENTA[i]}
-                saida={0.5}
                 className="relative inset-auto flex min-h-0 flex-col justify-center px-[4vw] pt-[2svh] text-papel larga:grid larga:grid-cols-[47fr_22fr_25fr] larga:items-center larga:gap-x-[2vw] larga:px-[3vw] baixa:grid-cols-[36fr_60fr]"
               >
                 <p className="order-2 text-[11vw] manchete min-[24rem]:text-[13vw] larga:order-none larga:text-[min(8.1vw,18svh)] baixa:text-[min(6.3vw,18svh)]">
@@ -221,10 +284,16 @@ export function Abertura() {
         </div>
 
         {/* No celular, a cobra passa por trás do teclado. */}
-        <Cena visivel={cena === 2} y={24} atraso={1.6} className="z-10">
+        <Cena
+          muda={muda}
+          ativa={cena === 2}
+          entra={[1.6, 1.85]}
+          de={24}
+          className="z-10"
+        >
           <Teclado
             perto={pronto || cena === 2}
-            visivel={cena === 2}
+            muda={muda}
             className="absolute inset-x-0 bottom-[3svh] h-[41svh] larga:right-auto larga:bottom-[8svh] larga:h-[78svh] larga:w-[50vw] baixa:bottom-[3svh] baixa:h-[80svh]"
           />
         </Cena>
