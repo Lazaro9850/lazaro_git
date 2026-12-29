@@ -54,6 +54,37 @@ for (const [nome, opcoes] of Object.entries(TELAS)) {
   })
 }
 
+test("todas as teclas do teclado respondem ao mouse", async () => {
+  const pagina = await navegador.newPage({
+    viewport: { width: 1366, height: 700 },
+    reducedMotion: "reduce",
+  })
+  await pagina.goto("http://localhost:4198/")
+  await pagina.waitForTimeout(800)
+  await pagina.evaluate(() => scrollTo({ top: innerHeight * 1.7, behavior: "instant" }))
+  await pagina.waitForTimeout(3500)
+  // Os links da primeira tela somem de verdade: não ficam invisíveis por cima.
+  const sobras = await pagina.evaluate(() =>
+    [...document.querySelectorAll("#inicio a")].filter((e) => !e.closest("[inert]")).length
+  )
+  assert.equal(sobras, 0)
+  const teclado = pagina.locator("#inicio canvas:not([role=img])")
+  const { x, y, width, height } = await teclado.boundingBox()
+  const vistas = new Set()
+  for (let i = 1; i < 16; i++) {
+    for (let j = 1; j < 16; j++) {
+      await pagina.mouse.move(x + (width * i) / 16, y + (height * j) / 16)
+      const nome = await pagina.evaluate(async () => {
+        await new Promise(requestAnimationFrame)
+        return document.querySelector("#inicio canvas:not([role=img]) + p strong")?.textContent
+      })
+      if (nome) vistas.add(nome)
+    }
+  }
+  assert.equal(vistas.size, 10, [...vistas].join(" "))
+  await pagina.close()
+})
+
 test("a mensagem escrita vai para o WhatsApp", async () => {
   const pagina = await navegador.newPage({ reducedMotion: "reduce" })
   pagina.setDefaultTimeout(8000)

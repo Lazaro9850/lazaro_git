@@ -67,6 +67,41 @@ export const TECNOLOGIAS = {
   outras: ["Django REST", "PostgreSQL"],
 }
 
+export type TomTecla = "claro" | "celeste" | "escuro"
+
+/** Fileiras do teclado da tela de tecnologias. Todas somam o mesmo tamanho. */
+export const TECLADO: {
+  nome: string
+  tamanho: number
+  tom: TomTecla
+  /** Aparece quando a tecla é apertada. */
+  onde: string
+}[][] = [
+  [
+    { nome: "HTML", tamanho: 1, tom: "celeste", onde: "este site" },
+    { nome: "CSS", tamanho: 1, tom: "celeste", onde: "este site" },
+    { nome: "SQL", tamanho: 1, tom: "celeste", onde: "PostgreSQL" },
+    { nome: "Git", tamanho: 1, tom: "claro", onde: "todos os projetos" },
+  ],
+  [
+    { nome: "JavaScript", tamanho: 2, tom: "claro", onde: "este site" },
+    { nome: "TypeScript", tamanho: 2, tom: "claro", onde: "System Msg" },
+  ],
+  [
+    { nome: "Java", tamanho: 1.2, tom: "claro", onde: "DeskDeck e Beecrowd" },
+    { nome: "React", tamanho: 1.3, tom: "celeste", onde: "System Msg" },
+    { nome: "Django", tamanho: 1.5, tom: "escuro", onde: "MUPI Systems" },
+  ],
+  [
+    {
+      nome: "Python",
+      tamanho: 4,
+      tom: "escuro",
+      onde: "Salários, DeskDeck e Beecrowd",
+    },
+  ],
+]
+
 export type Projeto = {
   id: string
   nome: string

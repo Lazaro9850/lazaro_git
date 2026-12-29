@@ -12,7 +12,7 @@ export type Forma = {
 
 const VERTICE = `#version 300 es
 in vec2 a, b; // foto, camadas
-in vec4 c; // palavras: x, y e profundidade; cobra (w > 0): distância do focinho e lado
+in vec4 c; // palavras: x, y e profundidade; cobra (w > 0): distância do focinho, lado e lado de -1 a 1
 in vec3 ca, cb, cc;
 in float s;
 uniform vec2 tela;
@@ -20,8 +20,9 @@ uniform vec3 mouse; // posição e força, de 0 a 1
 uniform vec4 z; // tamanho do ponto em a, b e c, raio do mouse
 uniform float entrada, muda, tempo, solto, centro; // muda vai de 0 (foto) a 2 (palavras)
 uniform vec2 via[${PASSOS}]; // caminho da cobra, em volta fechada
-uniform vec2 cobra; // onde está o focinho e o tamanho da volta, em pixels
-out vec3 cor;
+uniform vec4 cobra; // onde está o focinho, tamanho da volta, raio e tamanho dos grãos
+uniform float sombra; // 1 quando só a sombra da cobra é desenhada
+out vec4 cor;
 
 // Vento: correntes largas e lentas, para grãos vizinhos viajarem juntos.
 vec2 vento(vec2 p, float t) {
@@ -68,10 +69,22 @@ void main() {
   float voo = sin(m2 * 3.1416);
   vec2 alvo = c.xy;
   float lingua = 1.;
+  vec2 costado = vec2(0.);
+  bool ehCobra = c.w > .5;
+  if (sombra > .5 && (!ehCobra || c.w > 1.5)) {
+    gl_Position = vec4(2., 2., 2., 1.);
+    gl_PointSize = 1.;
+    return;
+  }
   if (c.w > .5) {
     lingua = c.w > 1.5 ? smoothstep(.55, .9, sin(tempo * 2.3) * sin(tempo * .7 + 1.)) : 1.;
-    vec4 v = naVia(cobra.x - c.x * lingua);
-    alvo = v.xy + vec2(-v.w, v.z) * c.y;
+    float onde = cobra.x - c.x * lingua;
+    vec4 v = naVia(onde);
+    costado = vec2(-v.w, v.z);
+    // O corpo ondula de leve enquanto anda. As ondas fecham certo no fim da volta.
+    float ondas = floor(cobra.y / (cobra.z * 11.));
+    float onda = sin(onde / cobra.y * 6.2832 * ondas - tempo * .8) * cobra.z * .3;
+    alvo = v.xy + costado * (c.y + onda) + sombra * vec2(.42, .7) * cobra.z;
   }
   p = mix(p, alvo, m2);
   p += vento(p + s * 60., tempo) * voo * (45. + grao * 130.) * escala;
@@ -97,20 +110,28 @@ void main() {
   float perto = max(0., 1. - distance(p, mouse.xy) / z.w) * mouse.z * (1. - camada);
   p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., c.w > .5 ? 4. : 14., m2);
 
-  cor = mix(mix(ca, cb, m1), cc, m2);
+  vec3 tinta = cc;
+  if (ehCobra && c.w < 1.5) {
+    // Corpo redondo: a luz vem de cima, e o lado de baixo escurece.
+    vec3 normal = vec3(costado * c.z, sqrt(max(0., 1. - c.z * c.z)));
+    float luz = max(0., dot(normal, normalize(vec3(-.35, -.75, .75))));
+    tinta = mix(vec3(.04, .13, .45), cc, .42 + .66 * luz);
+    tinta += pow(luz, 10.) * .1;
+  }
+  cor = sombra > .5 ? vec4(.04, .2, .62, 1.) * .3 * m2 : vec4(mix(mix(ca, cb, m1), tinta, m2), 1.);
   voo = max(voo, voo1);
-  gl_PointSize = mix(mix(z.x, z.y, m1), z.z, m2) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre) * mix(1., lingua, m2);
-  gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., c.z * m2, 1.);
+  gl_PointSize = mix(mix(z.x, z.y, m1), z.z, m2) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre) * mix(1., ehCobra ? lingua * cobra.w : 1., m2);
+  gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., sombra > .5 ? .02 : ehCobra ? 0. : c.z * m2, 1.);
 }`
 
 const FRAGMENTO = `#version 300 es
 precision mediump float;
-in vec3 cor;
+in vec4 cor;
 out vec4 saida;
 void main() {
   vec2 k = gl_PointCoord - .5;
   if (dot(k, k) > .25) discard;
-  saida = vec4(cor, 1.);
+  saida = cor;
 }`
 
 /** Números de 0 até o total, fora de ordem. */
@@ -189,7 +210,7 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
   gl.useProgram(programa)
   // A cobra passa na frente de umas letras e atrás de outras.
   gl.enable(gl.DEPTH_TEST)
-  gl.depthFunc(gl.LEQUAL)
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   const u = (nome: string) => gl.getUniformLocation(programa, nome)
   const [
     uTela,
@@ -202,6 +223,7 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
     uCentro,
     uVia,
     uCobra,
+    uSombra,
   ] = [
     "tela",
     "mouse",
@@ -213,9 +235,11 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
     "centro",
     "via",
     "cobra",
+    "sombra",
   ].map(u)
   const buffers = new Map<string, WebGLBuffer>()
   let total = 0
+  let escala = 1
   let tamanhos = [2, 2, 2]
 
   function enviar(nome: string, dados: Float32Array, por: number) {
@@ -229,7 +253,12 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
 
   return {
     medir(largura: number, altura: number) {
-      const escala = Math.min(devicePixelRatio, 2)
+      // Telas grandes e densas, como as de tablet, usam menos pixels para não travar.
+      escala = Math.min(
+        devicePixelRatio,
+        2,
+        Math.max(1, Math.sqrt(2.2e6 / (largura * altura)))
+      )
       canvas.width = largura * escala
       canvas.height = altura * escala
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -238,7 +267,6 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
     formas(a: Forma, b: Forma, c: Forma, via: Float32Array) {
       gl.uniform2fv(uVia, via)
       total = Math.max(a.total, b.total, c.total)
-      const escala = Math.min(devicePixelRatio, 2)
       tamanhos = [a.passo, b.passo, c.passo].map((passo) =>
         Math.max(1.5, passo * 2.3 * escala)
       )
@@ -259,10 +287,10 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       /** Posição e força, de 0 a 1. */
       mouse: [number, number, number]
       raio: number
-      /** Onde está o focinho da cobra e o tamanho da volta. */
-      cobra: [number, number]
+      /** Onde está o focinho, tamanho da volta, raio do corpo e tamanho dos grãos. */
+      cobra: [number, number, number, number]
     }) {
-      gl.uniform2f(uCobra, ...q.cobra)
+      gl.uniform4f(uCobra, ...q.cobra)
       gl.uniform1f(uEntrada, q.entrada)
       gl.uniform1f(uMuda, q.muda)
       gl.uniform1f(uTempo, q.tempo)
@@ -271,7 +299,16 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.uniform3f(uMouse, ...q.mouse)
       gl.uniform4f(uZ, tamanhos[0], tamanhos[1], tamanhos[2], q.raio)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.depthFunc(gl.LEQUAL)
+      gl.uniform1f(uSombra, 0)
       gl.drawArrays(gl.POINTS, 0, total)
+      if (q.muda <= 1) return
+      // A sombra vem depois, só onde a cobra não está e uma vez em cada lugar.
+      gl.depthFunc(gl.LESS)
+      gl.enable(gl.BLEND)
+      gl.uniform1f(uSombra, 1)
+      gl.drawArrays(gl.POINTS, 0, total)
+      gl.disable(gl.BLEND)
     },
   }
 }

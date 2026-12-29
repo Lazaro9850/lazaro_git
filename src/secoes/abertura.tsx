@@ -1,8 +1,9 @@
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowDownIcon, FileDownIcon } from "lucide-react"
 import { motion, useMotionValueEvent, useScroll } from "motion/react"
 
 import { Areia } from "@/components/areia"
+import { Teclado } from "@/components/teclado"
 import { LinhaAcao } from "@/components/linha-acao"
 import { PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 import { cn } from "@/lib/utils"
@@ -43,16 +44,13 @@ function Cena({
   return (
     <motion.div
       initial={false}
-      animate={
-        visivel
-          ? { opacity: 1, x: 0, y: 0, visibility: "visible" }
-          : { opacity: 0, x, y, transitionEnd: { visibility: "hidden" } }
-      }
+      // Fora da cena, os links não recebem clique nem foco.
+      inert={!visivel}
+      animate={visivel ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x, y }}
       transition={{
         duration: visivel ? 1.4 : saida,
         delay: visivel ? atraso : 0,
         ease: SUAVE,
-        visibility: { duration: 0 },
       }}
       className={cn("pointer-events-none absolute inset-0", className)}
     >
@@ -65,13 +63,24 @@ function Cena({
 export function Abertura() {
   const ref = useRef<HTMLElement>(null)
   const [cena, setCena] = useState(0)
+  /**
+   * O teclado 3D é montado quando a areia já assentou, para não travar a animação. Quem rola
+   * direto até ele espera a montagem lá.
+   */
+  const [pronto, setPronto] = useState(false)
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   })
-  useMotionValueEvent(scrollYProgress, "change", (p) =>
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
     setCena(TROCAS.filter((troca) => p >= troca).length)
-  )
+  })
+
+  useEffect(() => {
+    if (cena === 2 || pronto) return
+    const espera = setTimeout(() => setPronto(true), 3200)
+    return () => clearTimeout(espera)
+  }, [cena, pronto])
 
   return (
     <section ref={ref} id="inicio" className="relative h-[300svh]">
@@ -211,7 +220,16 @@ export function Abertura() {
           </div>
         </div>
 
-        {/* As palavras e a cobra são areia: aqui fica só o texto para leitores de tela. */}
+        {/* No celular, a cobra passa por trás do teclado. */}
+        <Cena visivel={cena === 2} y={24} atraso={1.6} className="z-10">
+          <Teclado
+            perto={pronto || cena === 2}
+            visivel={cena === 2}
+            className="absolute inset-x-0 bottom-[3svh] h-[41svh] larga:right-auto larga:bottom-[8svh] larga:h-[78svh] larga:w-[50vw] baixa:bottom-[3svh] baixa:h-[80svh]"
+          />
+        </Cena>
+
+        {/* O mesmo conteúdo, para leitores de tela. */}
         <div className="sr-only">
           <h2>Tecnologias</h2>
           <p>

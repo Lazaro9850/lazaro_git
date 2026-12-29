@@ -79,6 +79,7 @@ export function Areia({ forma }: { forma: number }) {
     let centro = 0
     let volta = 1
     let comeco = 0
+    let detalhe: [number, number] = [1, 1]
     let focinho = 0
     let pressa = 0
     let imagem: HTMLImageElement | null = null
@@ -126,20 +127,22 @@ export function Areia({ forma }: { forma: number }) {
           x.fill(new Path2D(caminho))
         }
       })
-      // Python e Django têm seis letras e a mesma largura: ficam uma sobre a outra.
-      const corpo = celular
-        ? largura * 0.255
-        : Math.min(largura * 0.2, (altura - (deitado ? 72 : 110)) / 2.1)
-      const passoLinha = corpo * (celular ? 1.8 : deitado ? 1.02 : 1.14)
-      const alto = passoLinha + corpo * 0.92
+      // Python e Django têm seis letras e a mesma largura: ficam uma sobre a outra, na metade
+      // direita da tela. No celular ficam em cima, e o teclado embaixo.
       const barra = celular || deitado ? 56 : 72
-      const primeiro = barra + (altura - barra - alto) / 2
+      const area = (celular ? altura * 0.57 : altura) - barra
+      const corpo = celular
+        ? Math.min(largura * 0.255, area * 0.36)
+        : Math.min(largura * 0.104, area * 0.42)
+      const passoLinha = Math.min(corpo * 1.55, area * 0.84 - corpo * 0.92)
+      const alto = passoLinha + corpo * 0.92
+      const primeiro = barra + (area - alto) * 0.5
       const palavras: Palavras = {
         x: 0,
         largura: 0,
         corpo,
         topos: [primeiro, primeiro + passoLinha],
-        raio: corpo * (celular ? 0.1 : 0.078),
+        raio: corpo * 0.108,
       }
       const texto = amostrar(largura, altura, maximo * 0.7, (x) => {
         x.font = `900 ${corpo}px "Archivo Variable"`
@@ -149,7 +152,7 @@ export function Areia({ forma }: { forma: number }) {
         const django = x.measureText("Django")
         palavras.largura =
           python.actualBoundingBoxLeft + python.actualBoundingBoxRight
-        palavras.x = (largura - palavras.largura) / 2
+        palavras.x = largura * (celular ? 0.5 : 0.735) - palavras.largura / 2
         x.fillStyle = MARINHO
         x.fillText(
           "Python",
@@ -163,15 +166,14 @@ export function Areia({ forma }: { forma: number }) {
           palavras.topos[1] + corpo * 0.7
         )
       })
-      const via = caminho(palavras, celular ? { largura, altura } : undefined)
+      const via = caminho(palavras, celular ? { largura } : undefined)
       volta = via.total
       // A cobra aparece já costurando as duas palavras.
       comeco = celular ? 0.5 : 0.42
-      const cobra = graos(
-        palavras.raio,
-        volta * (celular ? 0.6 : 0.72),
-        texto.passo
-      )
+      // Grãos mais finos que os das letras, para as escamas aparecerem.
+      const fino = Math.max(0.9, texto.passo * 0.62)
+      detalhe = [palavras.raio, fino / texto.passo]
+      const cobra = graos(palavras.raio, volta * (celular ? 0.6 : 0.72), fino)
       desenhista!.medir(largura, altura)
       desenhista!.formas(
         pessoa,
@@ -201,9 +203,15 @@ export function Areia({ forma }: { forma: number }) {
       // Mexer o mouse apressa a cobra. Cada volta leva uns 40 segundos.
       pressa *= Math.exp(-tempo / 900)
       if (!calmo && muda > 1)
-        focinho = (focinho + (tempo / 40000) * volta * (1 + pressa * 3)) % volta
+        // Avança em impulsos, como quem se arrasta.
+        focinho =
+          (focinho +
+            (tempo / 40000) *
+              volta *
+              (1 + 0.35 * Math.sin(ms / 650) + pressa * 3)) %
+          volta
       desenhista!.quadro({
-        cobra: [focinho + volta * comeco, volta],
+        cobra: [focinho + volta * comeco, volta, ...detalhe],
         entrada: calmo ? 1 : limitar((ms - inicio) / 2800),
         muda,
         tempo: calmo ? 0 : ms / 1000,
@@ -277,7 +285,7 @@ export function Areia({ forma }: { forma: number }) {
     return (
       <p
         aria-hidden="true"
-        className="absolute inset-0 grid content-center justify-center text-[min(25vw,38svh)] manchete text-tinta"
+        className="absolute inset-x-0 top-14 grid h-[45svh] content-center justify-center gap-[2vw] text-[25vw] manchete text-tinta larga:inset-y-0 larga:left-1/2 larga:h-auto larga:text-[min(12vw,38svh)]"
       >
         Python <span className="text-royal">Django</span>
       </p>
