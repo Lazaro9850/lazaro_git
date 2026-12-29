@@ -1,4 +1,4 @@
-import { FERRAMENTAS, LINGUAGENS, PERFIL, PROJETOS, TRAJETORIA } from "@/dados"
+import { PERFIL, PROJETOS, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 
 /** Versão de uma página A4: só aparece ao imprimir ou salvar em PDF. */
 export function Curriculo() {
@@ -34,9 +34,7 @@ export function Curriculo() {
       <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
         Linguagens e ferramentas
       </h2>
-      <p className="mt-3">
-        {[...LINGUAGENS.map(({ nome }) => nome), ...FERRAMENTAS].join(", ")}
-      </p>
+      <p className="mt-3">{TECNOLOGIAS.join(", ")}</p>
 
       <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
         Projetos

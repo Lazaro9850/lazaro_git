@@ -1,17 +1,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/schibsted-grotesk";
-
-@custom-variant dark (&:is(.dark *));
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/shrikhand";
 
 @theme inline {
-  --color-trabalho: var(--trabalho);
-  --color-faculdade: var(--faculdade);
-  --color-tecnico: var(--tecnico);
-  --color-projetos: var(--projetos);
+  --color-tinta: #1d0f3a;
+  --color-papel: #ffffff;
+  --color-tomate: #ff5436;
+  --color-chiclete: #ffb8dc;
+  --color-campo: #0c7a41;
+  --color-ceu: #a9dcff;
+  --color-lima: #d6f24a;
+  --font-titulo: "Shrikhand", serif;
   --font-heading: var(--font-sans);
-  --font-sans: "Schibsted Grotesk Variable", sans-serif;
+  --font-sans: "Archivo Variable", sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -40,102 +43,141 @@
 }
 
 :root {
-  /* Uma cor para cada linha do mapa. */
-  --trabalho: #12a150;
-  --faculdade: #e5337a;
-  --tecnico: #2563eb;
-  --projetos: #f5b400;
-  /* Espessura das linhas e distância entre elas. */
-  --linha: 6px;
-  --passo: 11px;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.47 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #ffffff;
+  --foreground: #1d0f3a;
+  --card: #ffffff;
+  --card-foreground: #1d0f3a;
+  --popover: #ffffff;
+  --popover-foreground: #1d0f3a;
+  --primary: #1d0f3a;
+  --primary-foreground: #ffffff;
+  --secondary: #efecf5;
+  --secondary-foreground: #1d0f3a;
+  --muted: #efecf5;
+  --muted-foreground: #5d5275;
+  --accent: #efecf5;
+  --accent-foreground: #1d0f3a;
+  --destructive: #c22a1e;
+  --border: #d9d3e6;
+  --input: #8d82a5;
+  --ring: #1d0f3a;
+  --radius: 0.75rem;
+  color-scheme: light;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: 3.5rem;
   }
-}
-
-@media (min-width: 768px) {
-  :root {
-    --linha: 10px;
-    --passo: 18px;
+  body {
+    @apply bg-tinta text-foreground;
   }
-}
-
-/* Coluna das linhas do mapa: 4 vias e um respiro até o texto. */
-@utility vias {
-  padding-left: calc(var(--passo) * 4 + 1.25rem);
-
-  @media (min-width: 768px) {
-    padding-left: calc(var(--passo) * 4 + 3rem);
+  button:not(:disabled) {
+    cursor: pointer;
   }
 }
 
 @utility titulo {
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  line-height: 0.95;
   text-wrap: balance;
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+/* Borda serrilhada, como a de um pacotinho, na emenda entre as páginas. */
+@utility serrilha {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -13px 0 auto;
+    height: 14px;
+    background: inherit;
+    mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 50% 0 / 28px
+      14px repeat-x;
   }
-  button:not(:disabled) {
-    cursor: pointer;
+}
+
+/* Raios de luz atrás do pacotinho. */
+@utility raios {
+  background: repeating-conic-gradient(
+    from 4deg at var(--raio-x, 72%) 52%,
+    #ff5436 0 9deg,
+    #ff6a4d 9deg 18deg
+  );
+}
+
+/* Pontinhos de impressão antiga. */
+@utility reticula {
+  background-image: radial-gradient(
+    circle,
+    var(--ponto, #ffffff55) 32%,
+    transparent 34%
+  );
+  background-size: 7cqw 7cqw;
+}
+
+/* Metalizado das figurinhas especiais: acompanha o mouse. */
+@utility metalizado {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 22%,
+      #ff7ad9 36%,
+      #ffe66b 45%,
+      #7affc8 54%,
+      #7ab8ff 63%,
+      transparent 78%
+    );
+    background-size: 260% 260%;
+    background-position: var(--mx, 35%) var(--my, 40%);
+    mix-blend-mode: color-dodge;
+    opacity: 0.5;
+  }
+}
+
+@utility moldura {
+  background: linear-gradient(
+    115deg,
+    #ff7ad9,
+    #ffe66b 20%,
+    #7affc8 40%,
+    #7ab8ff 60%,
+    #ff7ad9 80%,
+    #ffe66b
+  );
+  background-size: 260% 260%;
+  background-position: var(--mx, 35%) var(--my, 40%);
+}
+
+/* Feixe que passa uma vez, quando a figurinha é colada. */
+@utility feixe {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    #ffffffcc 50%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  animation: feixe 900ms 250ms ease-out both;
+}
+
+@keyframes feixe {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -40% 0;
   }
 }
 
@@ -155,5 +197,8 @@
   @page {
     size: A4;
     margin: 16mm;
+  }
+  body {
+    background: #fff;
   }
 }

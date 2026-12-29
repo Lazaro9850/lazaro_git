@@ -13,9 +13,3 @@ export async function copiarEmail() {
     })
   }
 }
-
-export function alternarTema(setTheme: (tema: "light" | "dark") => void) {
-  setTheme(
-    document.documentElement.classList.contains("dark") ? "light" : "dark"
-  )
-}

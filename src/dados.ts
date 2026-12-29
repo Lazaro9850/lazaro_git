@@ -8,76 +8,143 @@ export const PERFIL = {
   nome: "Lázaro Gabriel",
   titulo: "Desenvolvedor Python e Java",
   email: "lazaropessoal9850@gmail.com",
-  whatsapp:
-    "https://wa.me/553898504294?text=Ol%C3%A1%2C%20vim%20do%20seu%20site!",
+  whatsapp: "https://wa.me/553898504294",
   linkedin: "https://www.linkedin.com/in/l%C3%A1zaro-cardoso-8513a1369/",
   github: "https://github.com/Lazaro9850",
   site: "https://lazaro9850.github.io/lazaro_git/",
 }
 
-export type Cor = "trabalho" | "faculdade" | "tecnico" | "projetos"
-
-// Na ordem das vias, da direita para a esquerda.
-export const TRAJETORIA: {
-  cor: Cor
-  via: number
-  tipo: string
-  titulo: string
-  lugar: string
-  situacao: string
-}[] = [
+export const TRAJETORIA = [
   {
-    cor: "trabalho",
-    via: 3,
+    id: "mupi",
     tipo: "Trabalho",
     titulo: "Estagiário de desenvolvimento",
     lugar: "MUPI Systems",
     situacao: "Atual",
   },
   {
-    cor: "faculdade",
-    via: 2,
+    id: "unimontes",
     tipo: "Graduação",
     titulo: "Sistemas de Informação",
     lugar: "Unimontes, Universidade Estadual de Montes Claros",
     situacao: "Cursando",
   },
   {
-    cor: "tecnico",
-    via: 1,
+    id: "proz",
     tipo: "Curso técnico",
     titulo: "Técnico em Desenvolvimento de Sistemas",
     lugar: "PROZ",
     situacao: "Concluído",
   },
-]
+] as const
 
-export const LINGUAGENS = [
+/** x vai do próprio gol (0) ao ataque (100); y, de uma lateral à outra. */
+export type Jogador = {
+  id: string
+  nome: string
+  numero: number
+  posicao: string
+  texto: string
+  x: number
+  y: number
+}
+
+// Front-end nas pontas, back-end na defesa.
+export const TIME: Jogador[] = [
   {
-    nome: "Python",
-    uso: "DeskDeck, dashboard de salários e 64 problemas do Beecrowd",
+    id: "git",
+    nome: "Git",
+    numero: 1,
+    posicao: "Goleiro",
+    texto: "Guarda o histórico de todos os projetos deste álbum.",
+    x: 10,
+    y: 50,
   },
-  { nome: "Java", uso: "App Android do DeskDeck e 27 problemas do Beecrowd" },
-  { nome: "JavaScript", uso: "System Msg e este site" },
-  { nome: "HTML e CSS", uso: "System Msg e este site" },
+  {
+    id: "postgresql",
+    nome: "PostgreSQL",
+    numero: 3,
+    posicao: "Zagueiro",
+    texto: "Banco de dados relacional.",
+    x: 28,
+    y: 24,
+  },
+  {
+    id: "django",
+    nome: "Django",
+    numero: 4,
+    posicao: "Zagueiro",
+    texto: "Back-end em Python e APIs com Django REST.",
+    x: 28,
+    y: 76,
+  },
+  {
+    id: "python",
+    nome: "Python",
+    numero: 10,
+    posicao: "Meia e capitão",
+    texto: "DeskDeck, dashboard de salários e 64 problemas do Beecrowd.",
+    x: 50,
+    y: 50,
+  },
+  {
+    id: "html",
+    nome: "HTML e CSS",
+    numero: 7,
+    posicao: "Ponta",
+    texto: "System Msg e este site.",
+    x: 69,
+    y: 17,
+  },
+  {
+    id: "javascript",
+    nome: "JavaScript",
+    numero: 11,
+    posicao: "Ponta",
+    texto: "System Msg e este site.",
+    x: 69,
+    y: 83,
+  },
+  {
+    id: "java",
+    nome: "Java",
+    numero: 9,
+    posicao: "Centroavante",
+    texto: "App Android do DeskDeck e 27 problemas do Beecrowd.",
+    x: 89,
+    y: 50,
+  },
 ]
 
-export const FERRAMENTAS = ["Django", "Django REST", "PostgreSQL", "Git"]
-
-export const FILTROS = ["Python", "Java", "React"] as const
+/** Só para o currículo em PDF. */
+export const TECNOLOGIAS = [
+  "Python",
+  "Java",
+  "JavaScript",
+  "HTML e CSS",
+  "Django",
+  "Django REST",
+  "PostgreSQL",
+  "Git",
+]
 
 export type Projeto = {
+  id: string
   nome: string
   descricao: string
   destaque: string
   tecnologias: string[]
   imagem?: string
   links: { nome: string; href: string }[]
+  /** Ids do time que participam, na ordem da jogada. */
+  jogada: string[]
 }
 
 export const PROJETOS: Projeto[] = [
   {
+    id: "salarios",
     nome: "Salários na área de dados",
+    jogada: ["git", "python"],
     descricao:
       "Dashboard que mostra quanto ganha quem trabalha com dados, por cargo, senioridade e país.",
     destaque: "133 mil registros analisados",
@@ -91,7 +158,9 @@ export const PROJETOS: Projeto[] = [
     ],
   },
   {
+    id: "system-msg",
     nome: "System Msg",
+    jogada: ["git", "javascript", "html"],
     descricao:
       "Chat em tempo real entre abas do navegador. O servidor original saiu do ar, então reescrevi para funcionar sem nenhum.",
     destaque: "Funciona sem servidor",
@@ -103,7 +172,9 @@ export const PROJETOS: Projeto[] = [
     ],
   },
   {
+    id: "deskdeck",
     nome: "DeskDeck",
+    jogada: ["git", "python", "java"],
     descricao:
       "Transforma um tablet Android antigo em painel de mesa para o PC, com assistente de voz em português.",
     destaque: "Roda em tablets de 2012",
@@ -112,7 +183,9 @@ export const PROJETOS: Projeto[] = [
     links: [{ nome: "Código", href: "https://github.com/Lazaro9850/Deskdeck" }],
   },
   {
+    id: "beecrowd",
     nome: "Beecrowd",
+    jogada: ["git", "python", "java"],
     descricao:
       "Problemas de lógica resolvidos em Python, parte deles também em Java, com testes automáticos a cada mudança.",
     destaque: "64 problemas em Python, 27 em Java",

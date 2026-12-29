@@ -1,11 +1,12 @@
 # Portfólio de Lázaro Gabriel
 
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Motion](https://img.shields.io/badge/Motion-FFF312?logo=motion&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-0B1120?logo=tailwindcss&logoColor=38BDF8)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
-Meu site pessoal: trajetória, linguagens, projetos e contato.
+Meu portfólio em forma de álbum de figurinhas.
 
 **[Ver o site](https://lazaro9850.github.io/lazaro_git/)**
 
@@ -13,33 +14,35 @@ Meu site pessoal: trajetória, linguagens, projetos e contato.
 
 ## Destaques
 
-O site é o meu currículo. Trabalho, faculdade, curso técnico e projetos são quatro linhas coloridas, como em um mapa de
-metrô, que atravessam a página e param em cada etapa.
+O site é um álbum de figurinhas. Um pacotinho se abre na capa, e as figurinhas se colam sozinhas conforme a página rola.
 
-- **Currículo em PDF**: o botão gera uma versão de uma página A4 com os mesmos dados do site
+- **Carreira**: trabalho, faculdade e curso técnico em figurinhas metalizadas, que brilham com o mouse
+- **Escalação**: as tecnologias entram em campo como um time, com back-end na defesa e front-end nas pontas. Cada projeto
+  é uma jogada, que mostra por quais tecnologias passou
+- **Projetos**: quatro figurinhas grandes, com links para o site e o código
+- **Falta você**: quem visita faz a própria figurinha, completa o álbum e já chama no WhatsApp ou por e-mail
+- **Currículo em PDF**: para quem tem pressa, um botão gera uma página A4 com os mesmos dados
 - **Menu de comandos**: <kbd>Ctrl</kbd> + <kbd>K</kbd> leva a qualquer seção ou ação
-- **Python e Java lado a lado**: a mesma solução do Beecrowd nas duas linguagens
-- **Projetos com filtro** por tecnologia
 
-Tem tema claro e escuro, funciona no celular e pode ser usado só pelo teclado.
+Funciona no celular, pelo teclado e com as animações reduzidas do sistema. Os escudos são desenhos feitos para o álbum, não
+os logotipos das instituições.
 
 ## Estrutura
 
 ```
 src/
-├── dados.ts                textos, trajetória e projetos: o site e o PDF saem daqui
-├── App.tsx                 ordem das seções
-├── index.css               cores, fonte e impressão
-├── secoes/                 uma seção da página por arquivo
+├── dados.ts                textos, carreira, time e projetos: o site e o PDF saem daqui
+├── lib/album.ts            catálogo de figurinhas e quais já foram coladas
+├── secoes/                 uma página do álbum por arquivo
 ├── components/
-│   ├── linhas.tsx          linhas coloridas e paradas
-│   ├── menu.tsx            menu de comandos
+│   ├── pacotinho.tsx       pacotinho da capa
+│   ├── figurinha.tsx       papel, brilho e espaço onde a figurinha é colada
+│   ├── arte.tsx            camisas, escudos e desenhos
 │   └── ui/                 componentes do shadcn/ui, adaptados
-├── codigos/                soluções do Beecrowd mostradas no site
 └── img/                    foto e telas dos projetos
 ```
 
-Para atualizar o currículo, basta editar [`src/dados.ts`](src/dados.ts).
+Para atualizar o conteúdo, basta editar [`src/dados.ts`](src/dados.ts).
 
 ## Como executar
 
