@@ -9,9 +9,11 @@ let navegador
 
 before(async () => {
   servidor = await preview({ preview: { port: 4198 } })
+  // Sem placa de vídeo, como no GitHub Actions, o 3D roda no processador.
+  const args = ["--enable-unsafe-swiftshader"]
   navegador = await chromium
-    .launch({ channel: "chrome" })
-    .catch(() => chromium.launch({ channel: "msedge" }))
+    .launch({ channel: "chrome", args })
+    .catch(() => chromium.launch({ channel: "msedge", args }))
 })
 
 after(async () => {
@@ -62,7 +64,6 @@ test("todas as teclas do teclado respondem ao mouse", async () => {
   await pagina.goto("http://localhost:4198/")
   await pagina.waitForTimeout(800)
   await pagina.evaluate(() => scrollTo({ top: innerHeight * 1.7, behavior: "instant" }))
-  await pagina.waitForTimeout(3500)
   // Os links da primeira tela somem de verdade: não ficam invisíveis por cima.
   const sobras = await pagina.evaluate(() =>
     [...document.querySelectorAll("#inicio a")].filter((e) => !e.closest("[inert]")).length
@@ -70,6 +71,12 @@ test("todas as teclas do teclado respondem ao mouse", async () => {
   assert.equal(sobras, 0)
   const teclado = pagina.locator("#inicio canvas:not([role=img])")
   const { x, y, width, height } = await teclado.boundingBox()
+  // Espera o teclado ficar pronto: a tecla do meio passa a responder.
+  for (let i = 0; i < 60; i++) {
+    await pagina.mouse.move(x + width * 0.5, y + height * (0.45 + (i % 2) * 0.05))
+    await pagina.waitForTimeout(500)
+    if (await teclado.evaluate((e) => e.style.cursor)) break
+  }
   const vistas = new Set()
   for (let i = 1; i < 16; i++) {
     for (let j = 1; j < 16; j++) {
