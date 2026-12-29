@@ -17,7 +17,7 @@ Minha carreira, minhas tecnologias e meus projetos em uma página com cara de ca
 - **Foto em partículas**: a foto é desenhada com milhares de pontos em WebGL2 e fica presa na tela enquanto a página rola.
   Ao rolar, a mesma areia cai em camadas que contam a carreira e depois forma as palavras Python e Django, costuradas por uma cobra que não para
 - **Rolagem**: as três telas da abertura mudam junto com a página, para baixo e para cima. Quem para no meio de uma troca é levado até a tela mais próxima.
-- **Teclado 3D**: cada tecla é uma tecnologia e conta onde ela foi usada, com som feito em Web Audio que dá para desligar. Usa three.js, baixado só depois que a abertura termina.
+- **Teclado 3D**: cada tecla é uma tecnologia e conta onde ela foi usada, com som gerado no navegador, que dá para desligar. Usa three.js, baixado só depois que a abertura termina.
 - **Projetos**: uma lista em letras gigantes, em que a tela de cada projeto segue o mouse sem cobrir o nome. O texto principal
   é para qualquer pessoa, e **Como foi feito** traz as decisões técnicas
 - **Currículo em PDF**: uma página A4 para baixar, gerada a partir dos mesmos dados

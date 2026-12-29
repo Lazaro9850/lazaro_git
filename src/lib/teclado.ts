@@ -5,7 +5,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
 
 import type { TomTecla } from "@/dados"
-import { TOQUES } from "@/lib/som"
+import { acordarSom, adormecerSom, tocar } from "@/lib/som"
 
 type Tecla = { nome: string; tamanho: number; tom: TomTecla }
 
@@ -181,10 +181,10 @@ export async function criarTeclado(
   function apertar(tecla: (typeof teclas)[number]) {
     tecla.alvo = APERTADA
     aoApertar(tecla.nome)
-    TOQUES.apertar(tecla.tamanho)
+    tocar("apertar", tecla.tamanho)
     setTimeout(() => {
       tecla.alvo = tecla === sobre ? TOCADA : SOLTA
-      TOQUES.soltar(tecla.tamanho)
+      tocar("soltar", tecla.tamanho)
     }, 150)
   }
   function passar(tecla: typeof sobre) {
@@ -195,7 +195,7 @@ export async function criarTeclado(
     if (tecla) {
       tecla.alvo = TOCADA
       aoApertar(tecla.nome)
-      TOQUES.passar(tecla.tamanho)
+      tocar("passar", tecla.tamanho)
     }
   }
   const mover = (e: PointerEvent) => {
@@ -264,6 +264,9 @@ export async function criarTeclado(
   canvas.addEventListener("click", clicar)
   window.addEventListener("pointermove", seguir)
   window.addEventListener("keydown", digitar)
+  const GESTOS = ["pointerdown", "pointerup", "keydown"] as const
+  const acordar = () => ligado && acordarSom()
+  GESTOS.forEach((gesto) => window.addEventListener(gesto, acordar))
 
   return {
     /**
@@ -276,7 +279,8 @@ export async function criarTeclado(
       if (sim === ligado) return
       ligado = sim
       cancelAnimationFrame(pedido)
-      if (!sim) return
+      if (!sim) return adormecerSom()
+      acordarSom()
       inicio = 0
       pedido = requestAnimationFrame(quadro)
     },
@@ -289,6 +293,8 @@ export async function criarTeclado(
       canvas.removeEventListener("click", clicar)
       window.removeEventListener("pointermove", seguir)
       window.removeEventListener("keydown", digitar)
+      GESTOS.forEach((gesto) => window.removeEventListener(gesto, acordar))
+      adormecerSom()
       cena.traverse((item) => {
         if (!(item instanceof T.Mesh)) return
         item.geometry.dispose()

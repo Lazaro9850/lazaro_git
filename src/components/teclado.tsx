@@ -3,7 +3,7 @@ import { Volume2Icon, VolumeXIcon } from "lucide-react"
 import { useReducedMotion, type MotionValue } from "motion/react"
 
 import { TECLADO } from "@/dados"
-import { ligarSom, ouvirSom, somLigado } from "@/lib/som"
+import { adormecerSom, ligarSom, ouvirSom, somLigado, tocar } from "@/lib/som"
 import type { criarTeclado } from "@/lib/teclado"
 import { cn } from "@/lib/utils"
 
@@ -113,7 +113,12 @@ export function Teclado({
             aria-pressed={som}
             aria-label="Som do teclado"
             title={som ? "Desligar o som" : "Ligar o som"}
-            onClick={() => ligarSom(!som)}
+            onClick={() => {
+              ligarSom(!som)
+              // Ao ligar, já toca: dá para conferir na hora.
+              if (som) adormecerSom()
+              else tocar("apertar", 1)
+            }}
             className="pointer-events-auto grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-tinta hover:text-papel"
           >
             {som ? (

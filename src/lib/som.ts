@@ -1,8 +1,8 @@
-/* Sons do teclado, feitos na hora com Web Audio: nenhum arquivo é baixado. */
+/* Sons do teclado, feitos na hora: nenhum arquivo é baixado. */
+
+import { COMUM, gerar, TAXA, type Toque } from "@/lib/estalos"
 
 const CHAVE = "som-do-teclado"
-let contexto: AudioContext | undefined
-let chiado: AudioBuffer | undefined
 let ligado: boolean | undefined
 const ouvintes = new Set<() => void>()
 
@@ -33,71 +33,89 @@ export function ouvirSom(avisar: () => void) {
   return () => void ouvintes.delete(avisar)
 }
 
-/** O navegador só libera som depois do primeiro clique, toque ou tecla na página. */
-function preparar() {
-  if (!somLigado() || navigator.userActivation?.hasBeenActive === false)
-    return null
-  contexto ??= new AudioContext()
-  if (contexto.state === "suspended") void contexto.resume()
-  if (!chiado) {
-    chiado = contexto.createBuffer(
-      1,
-      contexto.sampleRate * 0.1,
-      contexto.sampleRate
-    )
-    const dados = chiado.getChannelData(0)
-    for (let i = 0; i < dados.length; i++) dados[i] = Math.random() * 2 - 1
+/** O mesmo som como arquivo WAV, para tocar em um `<audio>`. */
+function arquivo(dados: Float32Array) {
+  const wav = new DataView(new ArrayBuffer(44 + dados.length * 2))
+  const texto = (onde: number, t: string) =>
+    [...t].forEach((c, i) => wav.setUint8(onde + i, c.charCodeAt(0)))
+  texto(0, "RIFF")
+  wav.setUint32(4, 36 + dados.length * 2, true)
+  texto(8, "WAVEfmt ")
+  wav.setUint32(16, 16, true)
+  wav.setUint16(20, 1, true)
+  wav.setUint16(22, 1, true)
+  wav.setUint32(24, TAXA, true)
+  wav.setUint32(28, TAXA * 2, true)
+  wav.setUint16(32, 2, true)
+  wav.setUint16(34, 16, true)
+  texto(36, "data")
+  wav.setUint32(40, dados.length * 2, true)
+  dados.forEach((v, i) => wav.setInt16(44 + i * 2, v * 32767, true))
+  return URL.createObjectURL(new Blob([wav], { type: "audio/wav" }))
+}
+
+type Pronto = {
+  dados: Float32Array<ArrayBuffer>
+  url?: string
+  buffer?: AudioBuffer
+}
+const prontos = new Map<string, Pronto>()
+let contexto: AudioContext | undefined
+
+/**
+ * Liga o áudio. O navegador só deixa depois do primeiro clique, toque ou tecla na página,
+ * então vale chamar em todo gesto: assim o primeiro som não atrasa.
+ */
+export function acordarSom() {
+  if (!somLigado() || navigator.userActivation?.hasBeenActive === false) return
+  try {
+    if (!contexto) {
+      contexto = new AudioContext({ latencyHint: "interactive" })
+      // Adaptadores USB e fones sem fio dormem no silêncio e engolem sons curtos. Um chiado
+      // muito abaixo do que se ouve mantém a saída acordada.
+      const fundo = contexto.createBuffer(1, TAXA, TAXA)
+      const dados = fundo.getChannelData(0)
+      for (let i = 0; i < dados.length; i++)
+        dados[i] = (Math.random() * 2 - 1) * 0.0002
+      const fonte = contexto.createBufferSource()
+      fonte.buffer = fundo
+      fonte.loop = true
+      fonte.connect(contexto.destination)
+      fonte.start()
+    }
+    if (contexto.state !== "running") contexto.resume().catch(() => {})
+  } catch {
+    // Sem Web Audio, os sons saem pelo `<audio>`.
   }
-  return { x: contexto, chiado }
 }
 
-/** Estalo: um sopro de ruído bem curto em volta de uma frequência. */
-function estalo(frequencia: number, volume: number, duracao: number) {
-  const som = preparar()
-  if (!som) return
-  const { x, chiado } = som
-  const fonte = x.createBufferSource()
-  fonte.buffer = chiado
-  const filtro = x.createBiquadFilter()
-  filtro.type = "bandpass"
-  filtro.frequency.value = frequencia * (0.95 + Math.random() * 0.1)
-  filtro.Q.value = 1.4
-  const forca = x.createGain()
-  forca.gain.setValueAtTime(volume, x.currentTime)
-  forca.gain.exponentialRampToValueAtTime(0.0001, x.currentTime + duracao)
-  fonte.connect(filtro).connect(forca).connect(x.destination)
-  fonte.start()
-  fonte.stop(x.currentTime + duracao)
+/** Longe do teclado, solta a saída de áudio para poupar bateria. */
+export function adormecerSom() {
+  contexto?.suspend().catch(() => {})
 }
 
-/** Batida: o corpo grave da tecla encostando na base. */
-function batida(frequencia: number, volume: number) {
-  const som = preparar()
-  if (!som) return
-  const { x } = som
-  const onda = x.createOscillator()
-  onda.type = "triangle"
-  onda.frequency.setValueAtTime(frequencia, x.currentTime)
-  onda.frequency.exponentialRampToValueAtTime(
-    frequencia * 0.55,
-    x.currentTime + 0.07
-  )
-  const forca = x.createGain()
-  forca.gain.setValueAtTime(volume, x.currentTime)
-  forca.gain.exponentialRampToValueAtTime(0.0001, x.currentTime + 0.09)
-  onda.connect(forca).connect(x.destination)
-  onda.start()
-  onda.stop(x.currentTime + 0.1)
-}
-
-/** Teclas maiores soam mais graves, como a barra de espaço. */
-const grave = (tamanho: number) => 1 / Math.sqrt(0.7 + tamanho * 0.3)
-
-export const TOQUES = {
-  passar: (tamanho: number) => estalo(3400 * grave(tamanho), 0.09, 0.022),
-  apertar: (tamanho: number) => {
-    estalo(1900 * grave(tamanho), 0.5, 0.035)
-    batida(210 * grave(tamanho), 0.35)
-  },
-  soltar: (tamanho: number) => estalo(2700 * grave(tamanho), 0.2, 0.025),
+export function tocar(toque: Toque, tamanho: number) {
+  if (!somLigado() || navigator.userActivation?.hasBeenActive === false) return
+  acordarSom()
+  const chave = `${toque}${tamanho}`
+  let som = prontos.get(chave)
+  if (!som) prontos.set(chave, (som = { dados: gerar(COMUM, toque, tamanho) }))
+  // Nunca duas batidas idênticas.
+  const ritmo = 0.96 + Math.random() * 0.08
+  if (contexto?.state === "running") {
+    if (!som.buffer) {
+      som.buffer = contexto.createBuffer(1, som.dados.length, TAXA)
+      som.buffer.copyToChannel(som.dados, 0)
+    }
+    const fonte = contexto.createBufferSource()
+    fonte.buffer = som.buffer
+    fonte.playbackRate.value = ritmo
+    fonte.connect(contexto.destination)
+    fonte.start()
+    return
+  }
+  // Caminho alternativo: não depende do Web Audio estar pronto.
+  const audio = new Audio((som.url ??= arquivo(som.dados)))
+  audio.playbackRate = ritmo
+  audio.play().catch(() => {})
 }
