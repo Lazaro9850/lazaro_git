@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* O site tem um visual só: o modo escuro do sistema não muda a cor dos componentes. */
+@custom-variant dark (&:is(.dark *));
+
+/* Tela larga com mouse: só aí a prévia dos projetos pode seguir o cursor. */
+@custom-variant mesa (@media (min-width: 48rem) and (hover: hover));
+
+/* Computador, ou celular deitado: a foto fica entre os textos em vez de abaixo deles. */
+@custom-variant larga {
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 30rem) {
+    @slot;
+  }
+}
+/* Celular em pé com pouca altura. */
+@custom-variant curta (@media (max-width: 63.99rem) and (max-height: 43rem) and (min-height: 30rem));
+@custom-variant baixa {
+  @media (orientation: landscape) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --color-pagina: #cfe6fb;
+  --color-tinta: #081433;
+  --color-papel: #ffffff;
+  --color-royal: #2450e0;
+  --color-celeste: #7cc8ff;
+  --font-heading: var(--font-sans);
+  --font-sans: "Archivo Variable", sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #081433;
+  --card: #ffffff;
+  --card-foreground: #081433;
+  --popover: #ffffff;
+  --popover-foreground: #081433;
+  --primary: #081433;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f1fb;
+  --secondary-foreground: #081433;
+  --muted: #e8f1fb;
+  --muted-foreground: #48546f;
+  --accent: #e8f1fb;
+  --accent-foreground: #081433;
+  --destructive: #c22a1e;
+  --border: #c8d8ec;
+  --input: #7485a5;
+  --ring: #081433;
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-pagina text-foreground;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Dois anéis, um claro e um escuro: o foco do teclado aparece em qualquer fundo do site. */
+:is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-papel) !important;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--color-tinta) !important;
+}
+
+/* Letra de manchete, usada no nome, nas tecnologias e nos projetos. */
+@utility manchete {
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  body {
+    background: #fff;
+  }
+}
