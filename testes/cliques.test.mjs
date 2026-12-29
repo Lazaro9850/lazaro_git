@@ -65,10 +65,9 @@ test("todas as teclas do teclado respondem ao mouse", async () => {
   await pagina.waitForTimeout(800)
   await pagina.evaluate(() => scrollTo({ top: innerHeight * 1.7, behavior: "instant" }))
   // Os links da primeira tela somem de verdade: não ficam invisíveis por cima.
-  const sobras = await pagina.evaluate(() =>
-    [...document.querySelectorAll("#inicio a")].filter((e) => !e.closest("[inert]")).length
+  await pagina.waitForFunction(
+    () => [...document.querySelectorAll("#inicio a")].every((e) => e.closest("[inert]"))
   )
-  assert.equal(sobras, 0)
   const teclado = pagina.locator("#inicio canvas:not([role=img])")
   const { x, y, width, height } = await teclado.boundingBox()
   // Espera o teclado ficar pronto: a tecla do meio passa a responder.
