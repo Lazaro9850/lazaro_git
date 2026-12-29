@@ -14,23 +14,55 @@ in vec3 ca, cb;
 in float s;
 uniform vec2 tela, mouse;
 uniform vec3 z; // tamanho em a, tamanho em b, raio do mouse
-uniform float entrada, muda, tempo;
+uniform float entrada, muda, tempo, solto, centro;
 out vec3 cor;
+
+// Vento: correntes largas e lentas, para grãos vizinhos viajarem juntos.
+vec2 vento(vec2 p, float t) {
+  p /= tela.y;
+  return vec2(
+    sin(p.y * 5.1 + t * .5) + .5 * sin(p.x * 9.7 - t * .7 + p.y * 3.),
+    cos(p.x * 4.3 - t * .4) + .5 * cos(p.y * 8.9 + t * .6 + p.x * 4.)
+  );
+}
+
+float suave(float x) {
+  x = clamp(x, 0., 1.);
+  return x * x * x * (x * (x * 6. - 15.) + 10.);
+}
+
 void main() {
-  // Chegada: os pontos vêm de fora e montam a foto.
-  float e = smoothstep(s * .5, .5 + s * .5, entrada);
   float ang = s * 251.;
-  vec2 fora = a + vec2(cos(ang), sin(ang)) * tela.y * (.35 + fract(s * 97.) * .7);
-  vec2 p = mix(fora, a, 1. - pow(1. - e, 3.));
-  // Troca de forma, com um desvio no meio do caminho.
-  float m = smoothstep(s * .45, .55 + s * .45, muda);
-  p = mix(p, b, m) + vec2(cos(ang), sin(ang * 1.3)) * sin(m * 3.1416) * (50. + s * 220.) * min(1., tela.x / 1200.);
+  float grao = fract(s * 97.);
+  float escala = min(1., tela.x / 1200.);
+
+  // Chegada: a areia assenta aos poucos até formar a foto.
+  float e = suave((entrada - s * .35) / .65);
+  vec2 p = a + (vento(a, tempo) * 70. + vec2(cos(ang), sin(ang)) * 40.) * escala * (1. - e);
+
+  // Troca: o vento passa da esquerda para a direita e leva um grão de cada vez.
+  float espera = a.x / tela.x * .22 + s * .28;
+  float m = suave((muda - espera) / .5);
+  float voo = sin(m * 3.1416);
+  p = mix(p, b, m);
+  p += vento(p + s * 60., tempo) * voo * (45. + grao * 130.) * escala;
+  p += vec2(cos(ang), sin(ang)) * voo * (8. + grao * 34.) * escala;
+  p.y -= voo * (20. + grao * 60.) * escala;
+
+  // Alguns grãos se soltam o tempo todo e somem no caminho.
+  float livre = step(.98, fract(s * 313.)) * solto;
+  float vida = fract(tempo * .09 + s * 41.);
+  // Voam para o lado de fora: o paletó escuro não suja a camisa branca.
+  float lado = clamp((a.x - centro) / (tela.x * .08), -1., 1.);
+  p += (vec2(110. * lado, -46.) + vento(p, tempo) * 26.) * vida * livre * escala;
+
   p += vec2(sin(tempo * .9 + s * 50.), cos(tempo * .8 + s * 70.)) * .35;
   // Perto do mouse os pontos tremem: bem de leve na foto, mais forte nas palavras.
   float perto = max(0., 1. - distance(p, mouse) / z.z);
   p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., 14., m);
+
   cor = mix(ca, cb, m);
-  gl_PointSize = mix(z.x, z.y, m);
+  gl_PointSize = mix(z.x, z.y, m) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre);
   gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.);
 }`
 
@@ -113,13 +145,15 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
   if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) return null
   gl.useProgram(programa)
   const u = (nome: string) => gl.getUniformLocation(programa, nome)
-  const [uTela, uMouse, uZ, uEntrada, uMuda, uTempo] = [
+  const [uTela, uMouse, uZ, uEntrada, uMuda, uTempo, uSolto, uCentro] = [
     "tela",
     "mouse",
     "z",
     "entrada",
     "muda",
     "tempo",
+    "solto",
+    "centro",
   ].map(u)
   const buffers = new Map<string, WebGLBuffer>()
   let total = 0
@@ -158,12 +192,16 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       entrada: number
       muda: number
       tempo: number
+      /** Onde fica o meio da foto, na horizontal. */
+      centro: number
       mouse: [number, number]
       raio: number
     }) {
       gl.uniform1f(uEntrada, q.entrada)
       gl.uniform1f(uMuda, q.muda)
       gl.uniform1f(uTempo, q.tempo)
+      gl.uniform1f(uSolto, q.tempo ? 1 : 0)
+      gl.uniform1f(uCentro, q.centro)
       gl.uniform2f(uMouse, ...q.mouse)
       gl.uniform3f(uZ, tamanhos[0], tamanhos[1], q.raio)
       gl.clear(gl.COLOR_BUFFER_BIT)

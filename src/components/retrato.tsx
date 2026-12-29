@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { useReducedMotion, type MotionValue } from "motion/react"
+import { useReducedMotion } from "motion/react"
 
 import foto from "@/img/lazaro.webp"
 import { amostrar, criarDesenhista } from "@/lib/particulas"
@@ -19,15 +19,23 @@ async function carregar() {
   return imagem
 }
 
+/** Tempo da troca entre a foto e as palavras, em milissegundos. */
+const TROCA = 3200
+
 /**
  * Foto feita de pontos, sempre parada no mesmo lugar da tela.
- * Quando `progresso` passa da carreira, os pontos viram as palavras Python e Java.
- * A troca corre sozinha: parar de rolar no meio não deixa a tela em pedaços.
+ * Com `palavras`, os pontos viram Python e Django. A troca corre sozinha:
+ * parar de rolar no meio não deixa a tela em pedaços.
  */
-export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
+export function Retrato({ palavras }: { palavras: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const alvo = useRef(palavras)
   const [semWebgl, setSemWebgl] = useState(false)
   const calmo = useReducedMotion()
+
+  useEffect(() => {
+    alvo.current = palavras
+  }, [palavras])
 
   useEffect(() => {
     const canvas = ref.current!
@@ -37,6 +45,7 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       return
     }
     let largura = 0
+    let centro = 0
     let imagem: HTMLImageElement | null = null
     let inicio = 0
     let muda = 0
@@ -56,11 +65,13 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       const pessoa = amostrar(largura, altura, maximo, (x) => {
         const h = Math.min(
           altura * (celular ? (altura < 700 ? 0.54 : 0.57) : 0.8),
-          (largura * 1.12) / (696 / 893)
+          // No computador sobra uma coluna de texto de cada lado.
+          (largura * (celular || deitado ? 1.12 : 0.42)) / (696 / 893)
         )
         const l = (h * 696) / 893
         // Com o celular deitado, a foto vai para a direita e o texto fica ao lado.
-        const esquerda = largura * (deitado ? 0.74 : 0.5) - l / 2
+        centro = largura * (deitado ? 0.74 : 0.5)
+        const esquerda = centro - l / 2
         x.imageSmoothingQuality = "high"
         x.drawImage(imagem!, esquerda, altura - h, l, h)
         // As laterais, onde a foto original acaba, se desfazem em pontos.
@@ -73,10 +84,10 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
         x.fillStyle = borda
         x.fillRect(0, 0, largura, altura)
       })
-      const palavras = amostrar(largura, altura, maximo, (x) => {
+      const texto = amostrar(largura, altura, maximo, (x) => {
         const corpo = celular
-          ? largura * 0.27
-          : Math.min(largura * (deitado ? 0.15 : 0.205), altura * 0.36)
+          ? largura * 0.25
+          : Math.min(largura * (deitado ? 0.12 : 0.175), altura * 0.33)
         x.font = `900 ${corpo}px "Archivo Variable"`
         x.letterSpacing = `${-0.065 * corpo}px`
         x.fillStyle = PRETO
@@ -86,28 +97,29 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
           altura * (celular ? 0.2 : deitado ? 0.17 : 0.14) + corpo * 0.72
         )
         x.fillStyle = VERMELHO
-        const java = x.measureText("Java").width
+        const django = x.measureText("Django").width
         x.fillText(
-          "Java",
-          largura * 0.95 - java,
-          altura * (celular ? 0.52 : 0.94)
+          "Django",
+          largura * 0.96 - django,
+          altura * (celular ? 0.5 : 0.89)
         )
       })
       desenhista!.medir(largura, altura)
-      desenhista!.formas(pessoa, palavras)
+      desenhista!.formas(pessoa, texto)
     }
 
     function quadro(ms: number) {
       if (visivel) pedido = requestAnimationFrame(quadro)
       inicio ||= ms
-      const passou = progresso.get() > 0.6
-      const passo = calmo ? 1 : Math.min(50, ms - anterior) / 1100
+      const passou = alvo.current
+      const passo = calmo ? 1 : Math.min(50, ms - anterior) / TROCA
       anterior = ms
       muda = limitar(muda + (passou ? passo : -passo))
       desenhista!.quadro({
-        entrada: calmo ? 1 : limitar((ms - inicio) / 2200),
+        entrada: calmo ? 1 : limitar((ms - inicio) / 2800),
         muda,
         tempo: calmo ? 0 : ms / 1000,
+        centro,
         mouse,
         raio: calmo ? 1 : largura < 1024 ? 70 : 120,
       })
@@ -152,7 +164,7 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       window.removeEventListener("pointerup", sair)
       document.documentElement.removeEventListener("pointerleave", sair)
     }
-  }, [progresso, calmo])
+  }, [calmo])
 
   const descricao =
     "Lázaro Gabriel de camisa branca, com o paletó no ombro, tirando uma foto no espelho"

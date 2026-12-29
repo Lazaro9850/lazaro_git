@@ -27,7 +27,8 @@ test("nenhum caminho sai da pasta do site", () => {
   assert.doesNotMatch(html, /(?:src|href)="(?:\/|file:)/)
 })
 
-test("o currículo é um PDF", () => {
+test("o currículo é um PDF de uma página", () => {
   const pdf = readFileSync(new URL("curriculo-lazaro-gabriel.pdf", dist))
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-")
+  assert.equal(pdf.toString("latin1").match(/\/Type \/Page\b(?!s)/g).length, 1)
 })

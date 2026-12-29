@@ -6,9 +6,9 @@ import systemMsg from "@/img/system-msg.webp"
 
 export const PERFIL = {
   nome: "Lázaro Gabriel",
-  titulo: "Desenvolvedor Python e Java",
+  titulo: "Desenvolvedor Python e Django",
   /** Para quem não é da área entender o que o título quer dizer. */
-  resumo: "Crio programas e sites. Hoje sou estagiário na MUPI Systems.",
+  resumo: "Crio sites e sistemas. Hoje sou estagiário na MUPI Systems.",
   email: "lazaropessoal9850@gmail.com",
   whatsapp: `https://wa.me/553898504294?text=${encodeURIComponent("Olá, Lázaro! Vi seu portfólio e quero conversar.")}`,
   linkedin: "https://www.linkedin.com/in/l%C3%A1zaro-cardoso-8513a1369/",
@@ -26,42 +26,48 @@ export const SECOES = [
   { id: "contato", nome: "Contato" },
 ] as const
 
+/** Cada item é uma cena da abertura. */
 export const TRAJETORIA = [
   {
-    id: "mupi",
+    id: "carreira",
+    palavra: "MUPI",
+    aba: "MUPI Systems",
+    situacao: "Trabalho atual",
     titulo: "Estagiário de desenvolvimento",
-    frase: "Meu trabalho atual, na MUPI Systems.",
     lugar: "MUPI Systems",
-    situacao: "Atual",
+    destaque: "Python e Django todo dia",
+    texto:
+      "Programo em Python e uso o Django, a ferramenta que transforma esse código em sistemas para a web.",
   },
   {
     id: "unimontes",
+    palavra: "Unimontes",
+    aba: "Unimontes",
+    situacao: "Faculdade em andamento",
     titulo: "Sistemas de Informação",
-    frase: "Faculdade em andamento, na Unimontes.",
     lugar: "Unimontes, Universidade Estadual de Montes Claros",
-    situacao: "Cursando",
+    destaque: "64 desafios de lógica resolvidos",
+    texto:
+      "O curso junta programação, banco de dados e gestão. Fora da aula, resolvo problemas em Python e Java.",
   },
   {
     id: "proz",
+    palavra: "PROZ",
+    aba: "PROZ",
+    situacao: "Curso técnico concluído",
     titulo: "Técnico em Desenvolvimento de Sistemas",
-    frase: "Curso técnico concluído, na PROZ.",
     lugar: "PROZ",
-    situacao: "Concluído",
+    destaque: "Minha base na área",
+    texto:
+      "Formação técnica em programação, banco de dados e criação de sistemas.",
   },
 ] as const
 
 export const TECNOLOGIAS = {
-  nosProjetos: [
-    "Python",
-    "Java",
-    "JavaScript",
-    "TypeScript",
-    "React",
-    "HTML",
-    "CSS",
-    "Git",
-  ],
-  outras: ["Django", "Django REST", "PostgreSQL"],
+  diaADia: ["Python", "Django"],
+  nosProjetos: ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Git"],
+  desafios: ["Java"],
+  outras: ["Django REST", "PostgreSQL"],
 }
 
 export type Projeto = {

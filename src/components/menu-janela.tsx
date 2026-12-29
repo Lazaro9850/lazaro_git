@@ -37,7 +37,7 @@ const ICONES = {
 const APELIDOS: Partial<Record<keyof typeof ICONES, string[]>> = {
   inicio: ["inicio", "topo", "voltar"],
   carreira: ["estágio", "estagio", "faculdade", "trabalho"],
-  tecnologias: [...TECNOLOGIAS.nosProjetos, ...TECNOLOGIAS.outras],
+  tecnologias: Object.values(TECNOLOGIAS).flat(),
 }
 
 const ITEM = "min-h-11 text-base"
