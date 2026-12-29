@@ -21,10 +21,11 @@
 }
 
 @theme inline {
-  --color-pagina: #cfd5da;
-  --color-tinta: #0a0a0a;
+  --color-pagina: #cfe6fb;
+  --color-tinta: #081433;
   --color-papel: #ffffff;
-  --color-vermelho: #ff2e12;
+  --color-royal: #2450e0;
+  --color-celeste: #7cc8ff;
   --font-heading: var(--font-sans);
   --font-sans: "Archivo Variable", sans-serif;
   --color-ring: var(--ring);
@@ -56,23 +57,23 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0a0a0a;
+  --foreground: #081433;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #081433;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a;
+  --popover-foreground: #081433;
+  --primary: #081433;
   --primary-foreground: #ffffff;
-  --secondary: #eef0f2;
-  --secondary-foreground: #0a0a0a;
-  --muted: #eef0f2;
-  --muted-foreground: #55595e;
-  --accent: #eef0f2;
-  --accent-foreground: #0a0a0a;
+  --secondary: #e8f1fb;
+  --secondary-foreground: #081433;
+  --muted: #e8f1fb;
+  --muted-foreground: #48546f;
+  --accent: #e8f1fb;
+  --accent-foreground: #081433;
   --destructive: #c22a1e;
-  --border: #d5d9dd;
-  --input: #83888e;
-  --ring: #0a0a0a;
+  --border: #c8d8ec;
+  --input: #7485a5;
+  --ring: #081433;
   --radius: 0.75rem;
   color-scheme: light;
 }

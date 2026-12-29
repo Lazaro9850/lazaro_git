@@ -5,8 +5,8 @@ import foto from "@/img/lazaro.webp"
 import { contornos } from "@/lib/camadas"
 import { amostrar, criarDesenhista } from "@/lib/particulas"
 
-const PRETO = "#0a0a0a"
-const VERMELHO = "#ff2e12"
+const MARINHO = "#081433"
+const ROYAL = "#2450e0"
 const limitar = (n: number) => Math.min(1, Math.max(0, n))
 
 /** Espera a fonte e a foto: as duas são desenhadas em pontos. */
@@ -97,13 +97,13 @@ export function Areia({ forma }: { forma: number }) {
           : Math.min(largura * (deitado ? 0.12 : 0.175), altura * 0.33)
         x.font = `900 ${corpo}px "Archivo Variable"`
         x.letterSpacing = `${-0.065 * corpo}px`
-        x.fillStyle = PRETO
+        x.fillStyle = MARINHO
         x.fillText(
           "Python",
           largura * 0.025,
           altura * (celular ? 0.2 : deitado ? 0.17 : 0.14) + corpo * 0.72
         )
-        x.fillStyle = VERMELHO
+        x.fillStyle = ROYAL
         const django = x.measureText("Django").width
         x.fillText(
           "Django",

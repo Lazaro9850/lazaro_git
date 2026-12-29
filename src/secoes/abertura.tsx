@@ -13,12 +13,8 @@ const SUAVE = [0.4, 0, 0.2, 1] as const
 /** Cenas: 0 é o nome, 1 a carreira e 2 as tecnologias. */
 const TROCAS = [0.2, 0.62]
 
-/** Uma cor por camada, da mais nova para a base, e quando a areia dela já assentou. */
-const CAMADAS = [
-  { cor: "text-tinta", atraso: 2.1 },
-  { cor: "text-tinta", atraso: 1.65 },
-  { cor: "text-papel", atraso: 1.2 },
-]
+/** Quando a areia de cada camada já assentou, da mais nova para a base. */
+const ASSENTA = [2.1, 1.65, 1.2]
 
 const listar = (itens: string[]) => new Intl.ListFormat("pt-BR").format(itens)
 
@@ -110,7 +106,7 @@ export function Abertura() {
             <span
               className={cn(
                 NOME,
-                "right-[3.5vw] bottom-[15svh] text-vermelho larga:bottom-[4svh] larga:text-[min(20.5vw,36svh)] baixa:text-[min(11vw,30svh)]"
+                "right-[3.5vw] bottom-[15svh] text-royal larga:bottom-[4svh] larga:text-[min(20.5vw,36svh)] baixa:text-[min(11vw,30svh)]"
               )}
             >
               Gabriel
@@ -176,26 +172,20 @@ export function Abertura() {
         <div aria-hidden="true" className="pointer-events-none">
           <Cena visivel={cena === 1} y={-16} className="z-10">
             <div className="absolute inset-x-[4vw] top-17 larga:inset-x-[3vw] larga:top-[max(5.5rem,9svh)] baixa:top-16">
-              <p className="text-xl/tight font-extrabold tracking-tight max-[21.99rem]:text-lg/tight min-[24rem]:text-[1.375rem]/tight md:text-4xl larga:text-[clamp(1.75rem,3vw,3.5rem)]/none baixa:text-xl/tight">
-                Cada camada sustenta a de cima
-              </p>
-              <p className="mt-1 text-base/snug font-medium text-balance md:text-2xl larga:mt-3 larga:text-[clamp(1.05rem,1.35vw,1.5rem)] curta:hidden baixa:hidden">
-                Embaixo, o que já concluí. No topo, o que faço hoje.
+              <p className="text-[6.8vw]/none font-extrabold tracking-tight md:text-5xl larga:text-[min(4vw,7.5svh)] baixa:text-2xl">
+                Minha carreira até aqui
               </p>
             </div>
           </Cena>
-          <div className="absolute inset-x-0 top-[23.5%] bottom-0 z-10 grid grid-rows-3 larga:top-[26%] curta:top-[17%] baixa:top-[30%]">
+          <div className="absolute inset-x-0 top-[20%] bottom-0 z-10 grid grid-rows-3 larga:top-[26%] curta:top-[17%] baixa:top-[30%]">
             {TRAJETORIA.map(({ palavra, situacao, titulo, texto }, i) => (
               <Cena
                 key={palavra}
                 visivel={cena === 1}
                 y={-28}
-                atraso={CAMADAS[i].atraso}
+                atraso={ASSENTA[i]}
                 saida={0.5}
-                className={cn(
-                  "relative inset-auto flex min-h-0 flex-col justify-center px-[4vw] pt-[2svh] larga:grid larga:grid-cols-[47fr_22fr_25fr] larga:items-center larga:gap-x-[2vw] larga:px-[3vw] baixa:grid-cols-[36fr_60fr]",
-                  CAMADAS[i].cor
-                )}
+                className="relative inset-auto flex min-h-0 flex-col justify-center px-[4vw] pt-[2svh] text-papel larga:grid larga:grid-cols-[47fr_22fr_25fr] larga:items-center larga:gap-x-[2vw] larga:px-[3vw] baixa:grid-cols-[36fr_60fr]"
               >
                 <p className="order-2 text-[11vw] manchete min-[24rem]:text-[13vw] larga:order-none larga:text-[min(8.1vw,18svh)] baixa:text-[min(6.3vw,18svh)]">
                   {palavra}

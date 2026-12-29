@@ -12,7 +12,8 @@ export function Curriculo() {
       </h1>
       <p className="mt-1.5 text-[13pt] font-semibold">{PERFIL.titulo}</p>
       <p className="mt-2">
-        {PERFIL.email} | {PERFIL.site.replace("https://", "")}
+        {PERFIL.telefone} | {PERFIL.email} |{" "}
+        {PERFIL.site.replace("https://", "")}
         <br />
         {PERFIL.github.replace("https://", "")} |{" "}
         {decodeURI(PERFIL.linkedin).replace("https://www.", "")}

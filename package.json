@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/servidor.tsx --outDir dist-ssr --logLevel warn && node scripts/prerender.mjs",
-    "curriculo": "node scripts/curriculo.mjs",
+    "curriculo": "npm run build && node scripts/curriculo.mjs && npm run build",
     "test": "node --test testes/*.test.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",

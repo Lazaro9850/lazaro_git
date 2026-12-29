@@ -10,7 +10,8 @@ export const PERFIL = {
   /** Para quem não é da área entender o que o título quer dizer. */
   resumo: "Crio sites e sistemas. Hoje sou estagiário na MUPI Systems.",
   email: "lazaropessoal9850@gmail.com",
-  whatsapp: `https://wa.me/553898504294?text=${encodeURIComponent("Olá, Lázaro! Vi seu portfólio e quero conversar.")}`,
+  telefone: "(38) 99850-4294",
+  whatsapp: `https://wa.me/5538998504294?text=${encodeURIComponent("Olá, Lázaro! Vi seu portfólio e quero conversar.")}`,
   linkedin: "https://www.linkedin.com/in/l%C3%A1zaro-cardoso-8513a1369/",
   github: "https://github.com/Lazaro9850",
   site: "https://lazaro9850.github.io/lazaro_git/",

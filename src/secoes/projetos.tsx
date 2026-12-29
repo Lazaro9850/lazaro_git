@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 /** Um quadrado por desafio: os cheios também foram resolvidos em Java. */
 function Desafios() {
   return (
-    <div className="flex size-full flex-col justify-center gap-[6%] bg-vermelho p-[7%] text-tinta">
+    <div className="flex size-full flex-col justify-center gap-[6%] bg-celeste p-[7%] text-tinta">
       <p className="text-lg/tight font-extrabold">
         Cada quadrado é um desafio resolvido
       </p>
@@ -168,7 +168,7 @@ export function Projetos() {
                       className={cn(
                         "h-11 px-3.5 text-base font-bold",
                         i < links.length - 1
-                          ? "bg-vermelho text-tinta hover:bg-papel"
+                          ? "bg-celeste text-tinta hover:bg-papel"
                           : "border-papel/60 bg-transparent text-papel hover:bg-papel hover:text-tinta"
                       )}
                     >

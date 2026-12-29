@@ -7,7 +7,7 @@ const dist = new URL("../dist/", import.meta.url)
 const html = readFileSync(new URL("index.html", dist), "utf8")
 
 test("o HTML já vem com carreira, projetos e contato", () => {
-  for (const texto of ["MUPI Systems", "Unimontes", "PROZ", "Salários", "System Msg", "DeskDeck", "Beecrowd", "Falar pelo WhatsApp"])
+  for (const texto of ["MUPI Systems", "Unimontes", "PROZ", "Salários", "System Msg", "DeskDeck", "Beecrowd", "Falar pelo WhatsApp", "(38) 99850-4294"])
     assert.ok(html.includes(texto), `faltou ${texto}`)
 })
 

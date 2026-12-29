@@ -1,6 +1,7 @@
 /* Terreno da carreira: três camadas com o topo ondulado, como dunas. */
 
-export const CORES = ["#ffffff", "#ff2e12", "#0a0a0a"]
+/** Do azul royale ao mais fundo: a letra branca se lê bem nas três. */
+export const CORES = ["#2b60ee", "#1a3fb8", "#0c2166"]
 
 /**
  * Onde começa a primeira camada, em parte da altura, e a força das ondas.
@@ -10,7 +11,7 @@ export function medidas(largura: number, altura: number) {
   if (altura < 480 && largura > altura) return { inicio: 0.3, onda: 0.012 }
   if (largura >= 1024) return { inicio: 0.26, onda: 0.021 }
   if (altura <= 688) return { inicio: 0.17, onda: 0.01 }
-  return { inicio: 0.235, onda: 0.012 }
+  return { inicio: 0.2, onda: 0.012 }
 }
 
 /** Contorno de cada camada, do topo ondulado até o fim da tela, pronto para um `path`. */

@@ -11,13 +11,15 @@ import { PERFIL } from "@/dados"
 import { copiarEmail } from "@/lib/acoes"
 
 const GRANDE = "h-14 w-full px-5 text-lg font-bold sm:w-auto [&_svg]:size-5!"
+const LINHA =
+  "text-[clamp(1.2rem,2.6vw,2.75rem)]/tight font-extrabold tracking-tight underline decoration-[0.08em] underline-offset-[0.18em] hover:decoration-papel"
 
 export function Contato() {
   return (
     <section
       id="contato"
       aria-labelledby="titulo-contato"
-      className="relative z-10 flex min-h-svh flex-col justify-center gap-12 bg-vermelho px-[4vw] pt-24 pb-8 text-tinta md:px-[3vw] lg:justify-between lg:gap-10"
+      className="relative z-10 flex min-h-svh flex-col justify-center gap-12 bg-celeste px-[4vw] pt-24 pb-8 text-tinta md:px-[3vw] lg:justify-between lg:gap-10"
     >
       <h2
         id="titulo-contato"
@@ -42,11 +44,14 @@ export function Contato() {
             Baixar currículo em PDF
           </LinkBotao>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <a
-            href={`mailto:${PERFIL.email}`}
-            className="text-[clamp(1.2rem,2.6vw,2.75rem)] font-extrabold tracking-tight underline decoration-[0.08em] underline-offset-[0.18em] hover:decoration-papel"
-          >
+        <a
+          href={`tel:+55${PERFIL.telefone.replace(/\D/g, "")}`}
+          className={`${LINHA} mt-8 inline-block`}
+        >
+          {PERFIL.telefone}
+        </a>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <a href={`mailto:${PERFIL.email}`} className={LINHA}>
             {PERFIL.email}
           </a>
           <Button
