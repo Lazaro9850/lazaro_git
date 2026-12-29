@@ -1,4 +1,5 @@
 # Origem dos sons
 
-Recortes de [Typing hunt and peck](https://commons.wikimedia.org/wiki/File:Typing_hunt_and_peck.ogg), gravação de teto_yasha
-em domínio público. As batidas foram separadas, tiveram os graves da mesa retirados e o volume igualado.
+Gravações do interruptor Cherry MX Brown do [kbsim](https://github.com/tplai/kbsim), de Thomas Lai, sob a licença MIT. O texto
+da licença está em `public/licencas/kbsim.txt` e é publicado junto com o site. As gravações tiveram os graves retirados e
+o volume igualado.

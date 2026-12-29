@@ -4,15 +4,12 @@ import apertar1 from "@/sons/apertar-1.mp3"
 import apertar2 from "@/sons/apertar-2.mp3"
 import apertar3 from "@/sons/apertar-3.mp3"
 import apertar4 from "@/sons/apertar-4.mp3"
-import espaco from "@/sons/espaco-1.mp3"
-import soltar1 from "@/sons/soltar-1.mp3"
-import soltar2 from "@/sons/soltar-2.mp3"
-import soltar3 from "@/sons/soltar-3.mp3"
+import espaco from "@/sons/espaco.mp3"
+import soltar from "@/sons/soltar.mp3"
 
 type Toque = "passar" | "apertar" | "soltar"
 
 const APERTAR = [apertar1, apertar2, apertar3, apertar4]
-const SOLTAR = [soltar1, soltar2, soltar3]
 /** Passar o mouse é a subida da tecla, bem baixinha. */
 const VOLUME: Record<Toque, number> = { passar: 0.35, apertar: 1, soltar: 1 }
 
@@ -83,7 +80,7 @@ export function acordarSom() {
       fonte.loop = true
       fonte.connect(contexto.destination)
       fonte.start()
-      for (const url of [...APERTAR, ...SOLTAR, espaco]) void preparar(url)
+      for (const url of [...APERTAR, soltar, espaco]) void preparar(url)
     }
     if (contexto.state !== "running") contexto.resume().catch(() => {})
   } catch {
@@ -101,7 +98,7 @@ export function tocar(toque: Toque, tamanho: number) {
   acordarSom()
   // Sorteia a gravação e muda de leve o ritmo: nunca duas batidas idênticas.
   const opcoes =
-    toque !== "apertar" ? SOLTAR : tamanho >= 4 ? [espaco] : APERTAR
+    toque !== "apertar" ? [soltar] : tamanho >= 4 ? [espaco] : APERTAR
   const url = opcoes[Math.floor(Math.random() * opcoes.length)]
   const ritmo = 0.97 + Math.random() * 0.06
   const buffer = prontos.get(url)
