@@ -1,70 +1,78 @@
-import { ArrowUpRightIcon, CopyIcon, FileDownIcon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  CopyIcon,
+  FileDownIcon,
+  MessageCircleIcon,
+} from "lucide-react"
 
+import { LinkBotao } from "@/components/link-botao"
 import { Button } from "@/components/ui/button"
 import { PERFIL } from "@/dados"
 import { copiarEmail } from "@/lib/acoes"
 
-const LINKS = [
-  {
-    nome: "WhatsApp",
-    href: `${PERFIL.whatsapp}?text=${encodeURIComponent("Olá, Lázaro! Vi seu portfólio e quero conversar.")}`,
-  },
-  { nome: "LinkedIn", href: PERFIL.linkedin },
-  { nome: "GitHub", href: PERFIL.github },
-]
+const GRANDE = "h-14 w-full px-5 text-lg font-bold sm:w-auto [&_svg]:size-5!"
 
 export function Contato() {
   return (
     <section
       id="contato"
       aria-labelledby="titulo-contato"
-      className="relative z-10 flex min-h-svh flex-col justify-between gap-16 bg-vermelho px-[4vw] pt-28 pb-8 text-tinta md:px-[3vw] md:pt-32"
+      className="relative z-10 flex min-h-svh flex-col justify-center gap-12 bg-vermelho px-[4vw] pt-24 pb-8 text-tinta md:px-[3vw] lg:justify-between lg:gap-10"
     >
       <h2
         id="titulo-contato"
-        className="text-[clamp(3.75rem,17vw,20rem)]/[0.82] manchete"
+        className="text-[clamp(3.25rem,min(17vw,28svh),20rem)]/[0.82] manchete"
       >
         Vamos <br />
         conversar?
       </h2>
       <div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-wrap gap-3">
+          <LinkBotao href={PERFIL.whatsapp} className={GRANDE}>
+            <MessageCircleIcon />
+            Falar pelo WhatsApp
+          </LinkBotao>
+          <LinkBotao
+            href={PERFIL.curriculo}
+            download
+            variant="outline"
+            className={`${GRANDE} border-2 border-tinta bg-transparent hover:bg-papel`}
+          >
+            <FileDownIcon />
+            Baixar currículo em PDF
+          </LinkBotao>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
           <a
             href={`mailto:${PERFIL.email}`}
-            className="text-[clamp(1.2rem,3.2vw,3.5rem)] font-extrabold tracking-tight underline decoration-[0.08em] underline-offset-[0.18em] hover:decoration-papel"
+            className="text-[clamp(1.2rem,2.6vw,2.75rem)] font-extrabold tracking-tight underline decoration-[0.08em] underline-offset-[0.18em] hover:decoration-papel"
           >
             {PERFIL.email}
           </a>
           <Button
-            className="h-11 px-4 text-base font-bold"
+            variant="outline"
+            className="h-11 border-2 border-tinta bg-transparent px-4 text-base font-bold hover:bg-papel"
             onClick={copiarEmail}
           >
             <CopyIcon />
-            Copiar
+            Copiar e-mail
           </Button>
         </div>
-        <ul className="mt-10 grid border-t-2 border-tinta sm:grid-cols-4 sm:gap-6 sm:border-t-0">
-          {LINKS.map(({ nome, href }) => (
+        <ul className="mt-6 flex gap-8 border-t-2 border-tinta pt-3">
+          {[
+            { nome: "LinkedIn", href: PERFIL.linkedin },
+            { nome: "GitHub", href: PERFIL.github },
+          ].map(({ nome, href }) => (
             <li key={nome}>
               <a
                 href={href}
-                className="flex h-16 items-center justify-between border-b-2 border-tinta text-xl font-bold hover:border-papel sm:border-t-2 sm:border-b-0"
+                className="flex min-h-11 items-center gap-1.5 text-lg font-bold underline-offset-4 hover:underline"
               >
                 {nome}
                 <ArrowUpRightIcon aria-hidden="true" className="size-5" />
               </a>
             </li>
           ))}
-          <li>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="flex h-16 w-full items-center justify-between border-b-2 border-tinta text-xl font-bold hover:border-papel sm:border-t-2 sm:border-b-0"
-            >
-              Currículo em PDF
-              <FileDownIcon aria-hidden="true" className="size-5" />
-            </button>
-          </li>
         </ul>
       </div>
     </section>

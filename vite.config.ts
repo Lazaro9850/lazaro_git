@@ -5,7 +5,7 @@ import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Caminhos relativos: funciona em /System_Msg/ no GitHub Pages e em qualquer pasta.
+  // Caminhos relativos: funciona em /lazaro_git/ no GitHub Pages e em qualquer pasta.
   base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {

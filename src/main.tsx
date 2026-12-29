@@ -1,17 +1,9 @@
-import { StrictMode } from "react"
-import { createRoot } from "react-dom/client"
-import { MotionConfig } from "motion/react"
+import { createRoot, hydrateRoot } from "react-dom/client"
 
 import "./index.css"
-import App from "./App.tsx"
-import { Toaster } from "@/components/ui/toast"
+import { Raiz } from "@/raiz"
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <MotionConfig reducedMotion="user">
-      <Toaster>
-        <App />
-      </Toaster>
-    </MotionConfig>
-  </StrictMode>
-)
+const elemento = document.getElementById("root")!
+// Na versão publicada o HTML já vem pronto; em desenvolvimento, começa vazio.
+if (elemento.hasChildNodes()) hydrateRoot(elemento, <Raiz />)
+else createRoot(elemento).render(<Raiz />)

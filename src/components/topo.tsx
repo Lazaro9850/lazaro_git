@@ -1,8 +1,13 @@
-import { Menu, SECOES } from "@/components/menu"
+import { Menu } from "@/components/menu"
+import { PERFIL, SECOES } from "@/dados"
 
+/** No celular, uma barra fixa que não cobre o conteúdo; no computador, uma caixa no canto. */
 export function Topo() {
   return (
-    <header className="fixed top-3 right-3 z-40 flex items-center rounded-xl bg-tinta p-1 text-papel ring-1 ring-papel/20 md:top-4 md:right-4">
+    <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between bg-tinta pr-1 pl-[4vw] text-papel lg:inset-x-auto lg:top-4 lg:right-4 lg:h-auto lg:rounded-xl lg:p-1 lg:ring-1 lg:ring-papel/20">
+      <a href="#inicio" className="py-3 text-lg font-bold lg:hidden">
+        {PERFIL.nome}
+      </a>
       <nav aria-label="Principal" className="hidden lg:flex">
         {SECOES.map(({ id, nome }) => (
           <a

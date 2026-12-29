@@ -24,11 +24,11 @@ void main() {
   vec2 p = mix(fora, a, 1. - pow(1. - e, 3.));
   // Troca de forma, com um desvio no meio do caminho.
   float m = smoothstep(s * .45, .55 + s * .45, muda);
-  p = mix(p, b, m) + vec2(cos(ang), sin(ang * 1.3)) * sin(m * 3.1416) * (50. + s * 220.);
+  p = mix(p, b, m) + vec2(cos(ang), sin(ang * 1.3)) * sin(m * 3.1416) * (50. + s * 220.) * min(1., tela.x / 1200.);
   p += vec2(sin(tempo * .9 + s * 50.), cos(tempo * .8 + s * 70.)) * .35;
-  vec2 d = p - mouse;
-  float l = length(d);
-  p += normalize(d + .001) * pow(max(0., 1. - l / z.z), 2.) * z.z * (.45 + s * .6);
+  // Perto do mouse os pontos tremem: bem de leve na foto, mais forte nas palavras.
+  float perto = max(0., 1. - distance(p, mouse) / z.z);
+  p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., 14., m);
   cor = mix(ca, cb, m);
   gl_PointSize = mix(z.x, z.y, m);
   gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.);

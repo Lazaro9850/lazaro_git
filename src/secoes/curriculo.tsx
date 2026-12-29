@@ -3,7 +3,10 @@ import { PERFIL, PROJETOS, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 /** Versão de uma página A4: só aparece ao imprimir ou salvar em PDF. */
 export function Curriculo() {
   return (
-    <article className="hidden text-[10.5pt] leading-snug text-black print:block">
+    <article
+      id="curriculo"
+      className="hidden text-[10.5pt] leading-snug text-black print:block"
+    >
       <h1 className="text-[26pt] leading-none font-black tracking-tight">
         {PERFIL.nome}
       </h1>
@@ -34,21 +37,30 @@ export function Curriculo() {
       <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
         Linguagens e ferramentas
       </h2>
-      <p className="mt-3">{TECNOLOGIAS.join(", ")}</p>
+      <p className="mt-3">
+        Usadas nos projetos abaixo: {TECNOLOGIAS.nosProjetos.join(", ")}.
+      </p>
+      <p>Outras: {TECNOLOGIAS.outras.join(", ")}.</p>
 
       <h2 className="mt-6 border-b-2 border-black pb-1 text-[13pt] font-bold">
         Projetos
       </h2>
-      {PROJETOS.map(({ nome, descricao, tecnologias, links }) => (
-        <div key={nome} className="mt-3 break-inside-avoid">
-          <h3 className="font-bold">{nome}</h3>
-          <p>{descricao}</p>
-          <p className="mt-0.5 text-[9.5pt]">
-            {tecnologias.join(", ")}.{" "}
-            {links.at(-1)!.href.replace("https://", "")}
-          </p>
-        </div>
-      ))}
+      {PROJETOS.map(
+        ({ nome, descricao, destaque, detalhes, tecnologias, links }) => (
+          <div key={nome} className="mt-3 break-inside-avoid">
+            <h3 className="font-bold">
+              {nome}: {destaque}
+            </h3>
+            <p>
+              {descricao} {detalhes}
+            </p>
+            <p className="mt-0.5 text-[9.5pt]">
+              {tecnologias.join(", ")}.{" "}
+              {links.at(-1)!.href.replace("https://", "")}
+            </p>
+          </div>
+        )
+      )}
     </article>
   )
 }

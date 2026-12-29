@@ -6,6 +6,18 @@
 /* Tela larga com mouse: só aí a prévia dos projetos pode seguir o cursor. */
 @custom-variant mesa (@media (min-width: 48rem) and (hover: hover));
 
+/* Computador, ou celular deitado: a foto fica entre os textos em vez de abaixo deles. */
+@custom-variant larga {
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 30rem) {
+    @slot;
+  }
+}
+@custom-variant baixa {
+  @media (orientation: landscape) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-pagina: #cfd5da;
   --color-tinta: #0a0a0a;
@@ -77,6 +89,13 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Dois anéis, um claro e um escuro: o foco do teclado aparece em qualquer fundo do site. */
+:is(a, button, summary):focus-visible {
+  outline: 3px solid var(--color-papel) !important;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--color-tinta) !important;
 }
 
 /* Letra de manchete, usada no nome, nas tecnologias e nos projetos. */

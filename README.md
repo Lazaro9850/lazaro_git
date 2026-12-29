@@ -14,13 +14,15 @@ Minha carreira, minhas tecnologias e meus projetos em uma página com cara de ca
 
 ## Destaques
 
-- **Foto em partículas**: a foto é desenhada com milhares de pontos em WebGL2, que desviam do mouse. Ela fica presa na tela
-  enquanto a página rola, e os pontos se reorganizam até formar as palavras Python e Java
-- **Projetos**: uma lista em letras gigantes, em que a tela de cada projeto aparece seguindo o mouse
-- **Currículo em PDF**: para quem tem pressa, um botão gera uma página A4 com os mesmos dados
-- **Menu de comandos**: <kbd>Ctrl</kbd> + <kbd>K</kbd> leva a qualquer seção ou ação
+- **Foto em partículas**: a foto é desenhada com milhares de pontos em WebGL2 e fica presa na tela enquanto a página rola.
+  Depois da carreira, os pontos se reorganizam e formam as palavras Python e Java
+- **Projetos**: uma lista em letras gigantes, em que a tela de cada projeto segue o mouse sem cobrir o nome. O texto principal
+  é para qualquer pessoa, e **Como foi feito** traz as decisões técnicas
+- **Currículo em PDF**: uma página A4 para baixar, gerada a partir dos mesmos dados
+- **Menu**: também abre com <kbd>Ctrl</kbd> + <kbd>K</kbd> e encontra projetos pela tecnologia
 
-Funciona no celular, pelo teclado e com as animações reduzidas do sistema. Sem WebGL2, a foto aparece como imagem comum.
+Funciona no celular, pelo teclado e com as animações reduzidas do sistema. O HTML já sai pronto do build, para buscadores. Sem
+WebGL2, a foto aparece como imagem comum; sem JavaScript, a página mostra o currículo.
 
 ## Estrutura
 
@@ -34,6 +36,8 @@ src/
 │   ├── menu.tsx            menu de comandos
 │   └── ui/                 componentes do shadcn/ui, adaptados
 └── img/                    foto e telas dos projetos
+scripts/                    geração do HTML e do currículo em PDF
+testes/                     conferência da versão gerada
 ```
 
 Para atualizar o conteúdo, basta editar [`src/dados.ts`](src/dados.ts).
@@ -49,7 +53,10 @@ npm install
 npm run dev
 ```
 
-`npm run build` gera a versão final na pasta `dist`. A cada push na `main`, o
+`npm run build` gera a versão final na pasta `dist`, e `npm test` confere textos, links e arquivos dela e clica nos botões da abertura. Depois de mudar
+`src/dados.ts`, rode também `npm run curriculo` para atualizar o PDF (os dois usam o Chrome ou o Edge instalado).
+
+A cada push na `main`, o
 [workflow de publicação](.github/workflows/deploy.yml) compila e envia o site para o GitHub Pages.
 
 Os componentes de `src/components/ui` vêm do [shadcn/ui](https://ui.shadcn.com) (licença MIT).

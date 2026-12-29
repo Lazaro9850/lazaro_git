@@ -21,7 +21,8 @@ async function carregar() {
 
 /**
  * Foto feita de pontos, sempre parada no mesmo lugar da tela.
- * Conforme `progresso` avança, os pontos viram as palavras Python e Java.
+ * Quando `progresso` passa da carreira, os pontos viram as palavras Python e Java.
+ * A troca corre sozinha: parar de rolar no meio não deixa a tela em pedaços.
  */
 export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -39,6 +40,7 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
     let imagem: HTMLImageElement | null = null
     let inicio = 0
     let muda = 0
+    let anterior = 0
     let visivel = true
     let pedido = 0
     let espera = 0
@@ -48,15 +50,17 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       if (!imagem) return
       largura = canvas.clientWidth
       const altura = canvas.clientHeight
-      const celular = largura < 1024
+      const deitado = altura < 480 && largura > altura
+      const celular = largura < 1024 && !deitado
       const maximo = celular ? 80000 : 170000
       const pessoa = amostrar(largura, altura, maximo, (x) => {
         const h = Math.min(
-          altura * (celular ? 0.57 : 0.8),
+          altura * (celular ? (altura < 700 ? 0.54 : 0.57) : 0.8),
           (largura * 1.12) / (696 / 893)
         )
         const l = (h * 696) / 893
-        const esquerda = (largura - l) / 2
+        // Com o celular deitado, a foto vai para a direita e o texto fica ao lado.
+        const esquerda = largura * (deitado ? 0.74 : 0.5) - l / 2
         x.imageSmoothingQuality = "high"
         x.drawImage(imagem!, esquerda, altura - h, l, h)
         // As laterais, onde a foto original acaba, se desfazem em pontos.
@@ -72,21 +76,21 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       const palavras = amostrar(largura, altura, maximo, (x) => {
         const corpo = celular
           ? largura * 0.27
-          : Math.min(largura * 0.205, altura * 0.36)
+          : Math.min(largura * (deitado ? 0.15 : 0.205), altura * 0.36)
         x.font = `900 ${corpo}px "Archivo Variable"`
         x.letterSpacing = `${-0.065 * corpo}px`
         x.fillStyle = PRETO
         x.fillText(
           "Python",
           largura * 0.025,
-          altura * (celular ? 0.33 : 0.14) + corpo * 0.72
+          altura * (celular ? 0.2 : deitado ? 0.17 : 0.14) + corpo * 0.72
         )
         x.fillStyle = VERMELHO
         const java = x.measureText("Java").width
         x.fillText(
           "Java",
           largura * 0.95 - java,
-          altura * (celular ? 0.66 : 0.94)
+          altura * (celular ? 0.52 : 0.94)
         )
       })
       desenhista!.medir(largura, altura)
@@ -96,14 +100,16 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
     function quadro(ms: number) {
       if (visivel) pedido = requestAnimationFrame(quadro)
       inicio ||= ms
-      const alvo = limitar((progresso.get() - 0.56) / 0.2)
-      muda += (alvo - muda) * (calmo ? 1 : 0.12)
+      const passou = progresso.get() > 0.6
+      const passo = calmo ? 1 : Math.min(50, ms - anterior) / 1100
+      anterior = ms
+      muda = limitar(muda + (passou ? passo : -passo))
       desenhista!.quadro({
         entrada: calmo ? 1 : limitar((ms - inicio) / 2200),
         muda,
         tempo: calmo ? 0 : ms / 1000,
         mouse,
-        raio: calmo ? 1 : largura < 1024 ? 60 : 105,
+        raio: calmo ? 1 : largura < 1024 ? 70 : 120,
       })
     }
 
@@ -155,7 +161,7 @@ export function Retrato({ progresso }: { progresso: MotionValue<number> }) {
       <img
         src={foto}
         alt={descricao}
-        className="pointer-events-none absolute bottom-0 left-1/2 h-[57%] max-w-none -translate-x-1/2 lg:h-[80%]"
+        className="pointer-events-none absolute bottom-0 left-1/2 h-[57%] max-w-none -translate-x-1/2 lg:h-[80%] baixa:left-[74%]"
       />
     )
   }
