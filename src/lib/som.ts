@@ -1,6 +1,20 @@
-/* Sons do teclado, feitos na hora: nenhum arquivo é baixado. */
+/* Sons do teclado: gravações de teclas de verdade. A origem está em src/sons/ORIGEM.md. */
 
-import { COMUM, gerar, TAXA, type Toque } from "@/lib/estalos"
+import apertar1 from "@/sons/apertar-1.mp3"
+import apertar2 from "@/sons/apertar-2.mp3"
+import apertar3 from "@/sons/apertar-3.mp3"
+import apertar4 from "@/sons/apertar-4.mp3"
+import espaco from "@/sons/espaco-1.mp3"
+import soltar1 from "@/sons/soltar-1.mp3"
+import soltar2 from "@/sons/soltar-2.mp3"
+import soltar3 from "@/sons/soltar-3.mp3"
+
+type Toque = "passar" | "apertar" | "soltar"
+
+const APERTAR = [apertar1, apertar2, apertar3, apertar4]
+const SOLTAR = [soltar1, soltar2, soltar3]
+/** Passar o mouse é a subida da tecla, bem baixinha. */
+const VOLUME: Record<Toque, number> = { passar: 0.35, apertar: 1, soltar: 1 }
 
 const CHAVE = "som-do-teclado"
 let ligado: boolean | undefined
@@ -33,34 +47,17 @@ export function ouvirSom(avisar: () => void) {
   return () => void ouvintes.delete(avisar)
 }
 
-/** O mesmo som como arquivo WAV, para tocar em um `<audio>`. */
-function arquivo(dados: Float32Array) {
-  const wav = new DataView(new ArrayBuffer(44 + dados.length * 2))
-  const texto = (onde: number, t: string) =>
-    [...t].forEach((c, i) => wav.setUint8(onde + i, c.charCodeAt(0)))
-  texto(0, "RIFF")
-  wav.setUint32(4, 36 + dados.length * 2, true)
-  texto(8, "WAVEfmt ")
-  wav.setUint32(16, 16, true)
-  wav.setUint16(20, 1, true)
-  wav.setUint16(22, 1, true)
-  wav.setUint32(24, TAXA, true)
-  wav.setUint32(28, TAXA * 2, true)
-  wav.setUint16(32, 2, true)
-  wav.setUint16(34, 16, true)
-  texto(36, "data")
-  wav.setUint32(40, dados.length * 2, true)
-  dados.forEach((v, i) => wav.setInt16(44 + i * 2, v * 32767, true))
-  return URL.createObjectURL(new Blob([wav], { type: "audio/wav" }))
-}
-
-type Pronto = {
-  dados: Float32Array<ArrayBuffer>
-  url?: string
-  buffer?: AudioBuffer
-}
-const prontos = new Map<string, Pronto>()
+const prontos = new Map<string, AudioBuffer>()
 let contexto: AudioContext | undefined
+
+async function preparar(url: string) {
+  try {
+    const dados = await (await fetch(url)).arrayBuffer()
+    prontos.set(url, await contexto!.decodeAudioData(dados))
+  } catch {
+    // Este som continua saindo pelo `<audio>`.
+  }
+}
 
 /**
  * Liga o áudio. O navegador só deixa depois do primeiro clique, toque ou tecla na página,
@@ -73,7 +70,11 @@ export function acordarSom() {
       contexto = new AudioContext({ latencyHint: "interactive" })
       // Adaptadores USB e fones sem fio dormem no silêncio e engolem sons curtos. Um chiado
       // muito abaixo do que se ouve mantém a saída acordada.
-      const fundo = contexto.createBuffer(1, TAXA, TAXA)
+      const fundo = contexto.createBuffer(
+        1,
+        contexto.sampleRate,
+        contexto.sampleRate
+      )
       const dados = fundo.getChannelData(0)
       for (let i = 0; i < dados.length; i++)
         dados[i] = (Math.random() * 2 - 1) * 0.0002
@@ -82,6 +83,7 @@ export function acordarSom() {
       fonte.loop = true
       fonte.connect(contexto.destination)
       fonte.start()
+      for (const url of [...APERTAR, ...SOLTAR, espaco]) void preparar(url)
     }
     if (contexto.state !== "running") contexto.resume().catch(() => {})
   } catch {
@@ -97,25 +99,25 @@ export function adormecerSom() {
 export function tocar(toque: Toque, tamanho: number) {
   if (!somLigado() || navigator.userActivation?.hasBeenActive === false) return
   acordarSom()
-  const chave = `${toque}${tamanho}`
-  let som = prontos.get(chave)
-  if (!som) prontos.set(chave, (som = { dados: gerar(COMUM, toque, tamanho) }))
-  // Nunca duas batidas idênticas.
-  const ritmo = 0.96 + Math.random() * 0.08
-  if (contexto?.state === "running") {
-    if (!som.buffer) {
-      som.buffer = contexto.createBuffer(1, som.dados.length, TAXA)
-      som.buffer.copyToChannel(som.dados, 0)
-    }
+  // Sorteia a gravação e muda de leve o ritmo: nunca duas batidas idênticas.
+  const opcoes =
+    toque !== "apertar" ? SOLTAR : tamanho >= 4 ? [espaco] : APERTAR
+  const url = opcoes[Math.floor(Math.random() * opcoes.length)]
+  const ritmo = 0.97 + Math.random() * 0.06
+  const buffer = prontos.get(url)
+  if (contexto?.state === "running" && buffer) {
     const fonte = contexto.createBufferSource()
-    fonte.buffer = som.buffer
+    fonte.buffer = buffer
     fonte.playbackRate.value = ritmo
-    fonte.connect(contexto.destination)
+    const volume = contexto.createGain()
+    volume.gain.value = VOLUME[toque]
+    fonte.connect(volume).connect(contexto.destination)
     fonte.start()
     return
   }
   // Caminho alternativo: não depende do Web Audio estar pronto.
-  const audio = new Audio((som.url ??= arquivo(som.dados)))
+  const audio = new Audio(url)
+  audio.volume = VOLUME[toque]
   audio.playbackRate = ritmo
   audio.play().catch(() => {})
 }
