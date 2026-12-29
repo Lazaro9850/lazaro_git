@@ -1,4 +1,4 @@
-/* Desenha a foto e as palavras com milhares de pontos, em WebGL2. */
+/* Desenha a foto, as camadas e as palavras com os mesmos pontos, em WebGL2. */
 
 export type Forma = {
   pos: Float32Array
@@ -9,12 +9,13 @@ export type Forma = {
 }
 
 const VERTICE = `#version 300 es
-in vec2 a, b;
-in vec3 ca, cb;
+in vec2 a, b, c; // foto, camadas, palavras
+in vec3 ca, cb, cc;
 in float s;
-uniform vec2 tela, mouse;
-uniform vec3 z; // tamanho em a, tamanho em b, raio do mouse
-uniform float entrada, muda, tempo, solto, centro;
+uniform vec2 tela;
+uniform vec3 mouse; // posição e força, de 0 a 1
+uniform vec4 z; // tamanho do ponto em a, b e c, raio do mouse
+uniform float entrada, muda, tempo, solto, centro; // muda vai de 0 (foto) a 2 (palavras)
 out vec3 cor;
 
 // Vento: correntes largas e lentas, para grãos vizinhos viajarem juntos.
@@ -40,29 +41,43 @@ void main() {
   float e = suave((entrada - s * .35) / .65);
   vec2 p = a + (vento(a, tempo) * 70. + vec2(cos(ang), sin(ang)) * 40.) * escala * (1. - e);
 
-  // Troca: o vento passa da esquerda para a direita e leva um grão de cada vez.
-  float espera = a.x / tela.x * .22 + s * .28;
-  float m = suave((muda - espera) / .5);
-  float voo = sin(m * 3.1416);
-  p = mix(p, b, m);
+  // Foto para camadas: a areia sobe com o vento e cai. A camada de baixo se forma primeiro.
+  float m1 = suave((muda - (1. - b.y / tela.y) * .42 - s * .16) / .42);
+  vec2 alto = vec2(mix(a.x, b.x, .55), min(a.y, b.y) - tela.y * (.08 + grao * .3));
+  p = mix(mix(p, alto, m1), mix(alto, b, m1), m1);
+  float voo1 = sin(m1 * 3.1416);
+  p += vento(p + s * 40., tempo) * voo1 * (24. + grao * 60.) * escala;
+
+  // Camadas para palavras: o vento passa da esquerda para a direita.
+  float m2 = suave((muda - 1. - b.x / tela.x * .22 - s * .28) / .5);
+  float voo = sin(m2 * 3.1416);
+  p = mix(p, c, m2);
   p += vento(p + s * 60., tempo) * voo * (45. + grao * 130.) * escala;
   p += vec2(cos(ang), sin(ang)) * voo * (8. + grao * 34.) * escala;
   p.y -= voo * (20. + grao * 60.) * escala;
 
   // Alguns grãos se soltam o tempo todo e somem no caminho.
-  float livre = step(.98, fract(s * 313.)) * solto;
+  float camada = m1 * (1. - m2);
+  float livre = step(.98, fract(s * 313.)) * solto * (1. - camada);
   float vida = fract(tempo * .09 + s * 41.);
   // Voam para o lado de fora: o paletó escuro não suja a camisa branca.
   float lado = clamp((a.x - centro) / (tela.x * .08), -1., 1.);
   p += (vec2(110. * lado, -46.) + vento(p, tempo) * 26.) * vida * livre * escala;
 
   p += vec2(sin(tempo * .9 + s * 50.), cos(tempo * .8 + s * 70.)) * .35;
-  // Perto do mouse os pontos tremem: bem de leve na foto, mais forte nas palavras.
-  float perto = max(0., 1. - distance(p, mouse) / z.z);
-  p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., 14., m);
 
-  cor = mix(ca, cb, m);
-  gl_PointSize = mix(z.x, z.y, m) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre);
+  // O terreno respira devagar e sobe embaixo do mouse. No fim da tela fica preso.
+  float d = distance(p, mouse.xy) / (z.w * 1.3);
+  float solta = min(1., (tela.y - b.y) / 90.);
+  p.y -= camada * solta * (exp(-d * d) * mouse.z * 34. + sin(p.x / tela.x * 5. + tempo * .55 + p.y / tela.y * 3.) * 5.) * max(.6, escala);
+
+  // Perto do mouse os pontos tremem: bem de leve na foto, mais forte nas palavras.
+  float perto = max(0., 1. - distance(p, mouse.xy) / z.w) * mouse.z * (1. - camada);
+  p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., 14., m2);
+
+  cor = mix(mix(ca, cb, m1), cc, m2);
+  voo = max(voo, voo1);
+  gl_PointSize = mix(mix(z.x, z.y, m1), z.z, m2) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre);
   gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.);
 }`
 
@@ -157,7 +172,7 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
   ].map(u)
   const buffers = new Map<string, WebGLBuffer>()
   let total = 0
-  let tamanhos = [2, 2]
+  let tamanhos = [2, 2, 2]
 
   function enviar(nome: string, dados: Float32Array, por: number) {
     if (!buffers.has(nome)) buffers.set(nome, gl!.createBuffer())
@@ -176,16 +191,18 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform2f(uTela, largura, altura)
     },
-    formas(a: Forma, b: Forma) {
-      total = Math.max(a.total, b.total)
+    formas(a: Forma, b: Forma, c: Forma) {
+      total = Math.max(a.total, b.total, c.total)
       const escala = Math.min(devicePixelRatio, 2)
-      tamanhos = [a.passo, b.passo].map((passo) =>
+      tamanhos = [a.passo, b.passo, c.passo].map((passo) =>
         Math.max(1.5, passo * 2.3 * escala)
       )
       enviar("a", repetir(a.pos, total, 2), 2)
       enviar("b", repetir(b.pos, total, 2), 2)
+      enviar("c", repetir(c.pos, total, 2), 2)
       enviar("ca", repetir(a.cor, total, 3), 3)
       enviar("cb", repetir(b.cor, total, 3), 3)
+      enviar("cc", repetir(c.cor, total, 3), 3)
       enviar("s", Float32Array.from({ length: total }, Math.random), 1)
     },
     quadro(q: {
@@ -194,7 +211,8 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       tempo: number
       /** Onde fica o meio da foto, na horizontal. */
       centro: number
-      mouse: [number, number]
+      /** Posição e força, de 0 a 1. */
+      mouse: [number, number, number]
       raio: number
     }) {
       gl.uniform1f(uEntrada, q.entrada)
@@ -202,8 +220,8 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.uniform1f(uTempo, q.tempo)
       gl.uniform1f(uSolto, q.tempo ? 1 : 0)
       gl.uniform1f(uCentro, q.centro)
-      gl.uniform2f(uMouse, ...q.mouse)
-      gl.uniform3f(uZ, tamanhos[0], tamanhos[1], q.raio)
+      gl.uniform3f(uMouse, ...q.mouse)
+      gl.uniform4f(uZ, tamanhos[0], tamanhos[1], tamanhos[2], q.raio)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.POINTS, 0, total)
     },

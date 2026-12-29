@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useReducedMotion } from "motion/react"
 
 import foto from "@/img/lazaro.webp"
+import { contornos } from "@/lib/camadas"
 import { amostrar, criarDesenhista } from "@/lib/particulas"
 
 const PRETO = "#0a0a0a"
@@ -19,23 +20,22 @@ async function carregar() {
   return imagem
 }
 
-/** Tempo da troca entre a foto e as palavras, em milissegundos. */
-const TROCA = 3200
+/** Tempo de cada troca de forma, em milissegundos. */
+const TROCA = 3000
 
 /**
- * Foto feita de pontos, sempre parada no mesmo lugar da tela.
- * Com `palavras`, os pontos viram Python e Django. A troca corre sozinha:
- * parar de rolar no meio não deixa a tela em pedaços.
+ * A mesma areia em três formas: 0 é a foto, 1 são as camadas da carreira e 2 as palavras
+ * Python e Django. A troca corre sozinha: parar de rolar no meio não deixa a tela em pedaços.
  */
-export function Retrato({ palavras }: { palavras: boolean }) {
+export function Areia({ forma }: { forma: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const alvo = useRef(palavras)
+  const alvo = useRef(forma)
   const [semWebgl, setSemWebgl] = useState(false)
   const calmo = useReducedMotion()
 
   useEffect(() => {
-    alvo.current = palavras
-  }, [palavras])
+    alvo.current = forma
+  }, [forma])
 
   useEffect(() => {
     const canvas = ref.current!
@@ -53,7 +53,8 @@ export function Retrato({ palavras }: { palavras: boolean }) {
     let visivel = true
     let pedido = 0
     let espera = 0
-    let mouse: [number, number] = [-9999, -9999]
+    let mouse: [number, number] | null = null
+    const toque: [number, number, number] = [0, 0, 0]
 
     function montar() {
       if (!imagem) return
@@ -84,6 +85,12 @@ export function Retrato({ palavras }: { palavras: boolean }) {
         x.fillStyle = borda
         x.fillRect(0, 0, largura, altura)
       })
+      const terreno = amostrar(largura, altura, maximo, (x) => {
+        for (const { cor, caminho } of contornos(largura, altura)) {
+          x.fillStyle = cor
+          x.fill(new Path2D(caminho))
+        }
+      })
       const texto = amostrar(largura, altura, maximo, (x) => {
         const corpo = celular
           ? largura * 0.25
@@ -105,22 +112,32 @@ export function Retrato({ palavras }: { palavras: boolean }) {
         )
       })
       desenhista!.medir(largura, altura)
-      desenhista!.formas(pessoa, texto)
+      desenhista!.formas(pessoa, terreno, texto)
     }
 
     function quadro(ms: number) {
       if (visivel) pedido = requestAnimationFrame(quadro)
       inicio ||= ms
-      const passou = alvo.current
-      const passo = calmo ? 1 : Math.min(50, ms - anterior) / TROCA
+      const tempo = Math.min(50, ms - anterior)
       anterior = ms
-      muda = limitar(muda + (passou ? passo : -passo))
+      // Quem pula uma forma não espera as duas trocas inteiras.
+      const falta = alvo.current - muda
+      const passo = calmo ? 2 : (tempo / TROCA) * (Math.abs(falta) > 1 ? 2 : 1)
+      muda += Math.sign(falta) * Math.min(Math.abs(falta), passo)
+      // A areia segue o mouse com atraso, para o terreno subir e descer macio.
+      const segue = 1 - Math.exp(-tempo / 140)
+      if (mouse) {
+        const puxa = toque[2] < 0.02 ? 1 : segue
+        toque[0] += (mouse[0] - toque[0]) * puxa
+        toque[1] += (mouse[1] - toque[1]) * puxa
+      }
+      toque[2] += ((mouse ? 1 : 0) - toque[2]) * segue
       desenhista!.quadro({
         entrada: calmo ? 1 : limitar((ms - inicio) / 2800),
         muda,
         tempo: calmo ? 0 : ms / 1000,
         centro,
-        mouse,
+        mouse: toque,
         raio: calmo ? 1 : largura < 1024 ? 70 : 120,
       })
     }
@@ -137,7 +154,7 @@ export function Retrato({ palavras }: { palavras: boolean }) {
       const { left, top } = canvas.getBoundingClientRect()
       mouse = [evento.clientX - left, evento.clientY - top]
     }
-    const sair = () => (mouse = [-9999, -9999])
+    const sair = () => (mouse = null)
     const redimensionar = new ResizeObserver(() => {
       clearTimeout(espera)
       espera = window.setTimeout(montar, 150)
@@ -168,6 +185,22 @@ export function Retrato({ palavras }: { palavras: boolean }) {
 
   const descricao =
     "Lázaro Gabriel de camisa branca, com o paletó no ombro, tirando uma foto no espelho"
+  if (semWebgl && forma === 1) {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        className="absolute inset-0 size-full"
+      >
+        {contornos(innerWidth, innerHeight, 100, 100).map(
+          ({ cor, caminho }) => (
+            <path key={cor} fill={cor} d={caminho} />
+          )
+        )}
+      </svg>
+    )
+  }
   if (semWebgl) {
     return (
       <img

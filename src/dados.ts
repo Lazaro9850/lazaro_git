@@ -26,38 +26,29 @@ export const SECOES = [
   { id: "contato", nome: "Contato" },
 ] as const
 
-/** Cada item é uma cena da abertura. */
+/** De hoje até a base: cada item é uma camada da tela de carreira. */
 export const TRAJETORIA = [
   {
-    id: "carreira",
     palavra: "MUPI",
-    aba: "MUPI Systems",
     situacao: "Trabalho atual",
     titulo: "Estagiário de desenvolvimento",
     lugar: "MUPI Systems",
-    destaque: "Python e Django todo dia",
     texto:
       "Programo em Python e uso o Django, a ferramenta que transforma esse código em sistemas para a web.",
   },
   {
-    id: "unimontes",
     palavra: "Unimontes",
-    aba: "Unimontes",
     situacao: "Faculdade em andamento",
     titulo: "Sistemas de Informação",
     lugar: "Unimontes, Universidade Estadual de Montes Claros",
-    destaque: "64 desafios de lógica resolvidos",
     texto:
-      "O curso junta programação, banco de dados e gestão. Fora da aula, resolvo problemas em Python e Java.",
+      "Programação, banco de dados e gestão. Fora da aula, resolvo problemas em Python e Java.",
   },
   {
-    id: "proz",
     palavra: "PROZ",
-    aba: "PROZ",
     situacao: "Curso técnico concluído",
     titulo: "Técnico em Desenvolvimento de Sistemas",
     lugar: "PROZ",
-    destaque: "Minha base na área",
     texto:
       "Formação técnica em programação, banco de dados e criação de sistemas.",
   },

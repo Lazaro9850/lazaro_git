@@ -2,17 +2,23 @@ import { useRef, useState, type ReactNode } from "react"
 import { ArrowDownIcon, FileDownIcon } from "lucide-react"
 import { motion, useMotionValueEvent, useScroll } from "motion/react"
 
+import { Areia } from "@/components/areia"
 import { LinkBotao } from "@/components/link-botao"
-import { Retrato } from "@/components/retrato"
 import { PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 import { cn } from "@/lib/utils"
 
 const NOME = "manchete absolute text-[27vw]"
 const SUAVE = [0.4, 0, 0.2, 1] as const
 
-/** Cenas: 0 é o nome, 1 a 3 a carreira e 4 as tecnologias. */
-const TROCAS = [0.1, 0.33, 0.55, 0.77]
-const TECNOLOGIA = TROCAS.length
+/** Cenas: 0 é o nome, 1 a carreira e 2 as tecnologias. */
+const TROCAS = [0.2, 0.62]
+
+/** Uma cor por camada, da mais nova para a base, e quando a areia dela já assentou. */
+const CAMADAS = [
+  { cor: "text-tinta", atraso: 2.1 },
+  { cor: "text-tinta", atraso: 1.65 },
+  { cor: "text-papel", atraso: 1.2 },
+]
 
 const listar = (itens: string[]) => new Intl.ListFormat("pt-BR").format(itens)
 
@@ -24,6 +30,8 @@ function Cena({
   visivel,
   x = 0,
   y = 0,
+  atraso = 0.6,
+  saida = 1.2,
   className,
   children,
 }: {
@@ -31,6 +39,8 @@ function Cena({
   /** De onde vem e para onde vai, em relação ao lugar. */
   x?: string | number
   y?: string | number
+  atraso?: number
+  saida?: number
   className?: string
   children: ReactNode
 }) {
@@ -43,8 +53,8 @@ function Cena({
           : { opacity: 0, x, y, transitionEnd: { visibility: "hidden" } }
       }
       transition={{
-        duration: visivel ? 1.4 : 1.2,
-        delay: visivel ? 0.6 : 0,
+        duration: visivel ? 1.4 : saida,
+        delay: visivel ? atraso : 0,
         ease: SUAVE,
         visibility: { duration: 0 },
       }}
@@ -66,14 +76,11 @@ export function Abertura() {
   useMotionValueEvent(scrollYProgress, "change", (p) =>
     setCena(TROCAS.filter((troca) => p >= troca).length)
   )
-  const naCarreira = cena > 0 && cena < TECNOLOGIA
 
   return (
-    <section ref={ref} id="inicio" className="relative h-[380svh]">
-      <span id="carreira" className="absolute top-[60svh]" />
-      <span id="unimontes" className="absolute top-[123svh]" />
-      <span id="proz" className="absolute top-[185svh]" />
-      <span id="tecnologias" className="absolute top-[248svh]" />
+    <section ref={ref} id="inicio" className="relative h-[300svh]">
+      <span id="carreira" className="absolute top-[72svh]" />
+      <span id="tecnologias" className="absolute top-[166svh]" />
       <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden baixa:min-h-0">
         <h1 className="sr-only">{PERFIL.nome}</h1>
         <Cena visivel={cena === 0} x="-7vw">
@@ -92,24 +99,7 @@ export function Abertura() {
           </p>
         </Cena>
 
-        {/* O lugar em letras gigantes, atrás da foto. */}
-        {TRAJETORIA.map(({ id, palavra }, i) => (
-          <Cena key={id} visivel={cena === i + 1} y={cena > i + 1 ? -50 : 50}>
-            <p
-              aria-hidden="true"
-              className={cn(
-                "[@media(max-height:43rem)]:max-larga:bottom-[50svh] absolute inset-x-0 bottom-[53svh] text-center manchete larga:top-[max(5rem,10svh)] larga:bottom-auto baixa:top-17 baixa:left-[2.5vw] baixa:text-left",
-                palavra.length > 5
-                  ? "text-[18vw] larga:text-[min(18vw,40svh)] baixa:text-[min(11vw,30svh)]"
-                  : "[@media(max-height:43rem)]:max-larga:text-[20vw] text-[32vw] larga:text-[min(30vw,44svh)] baixa:text-[min(17vw,30svh)]"
-              )}
-            >
-              {palavra}
-            </p>
-          </Cena>
-        ))}
-
-        <Retrato palavras={cena === TECNOLOGIA} />
+        <Areia forma={cena} />
 
         <Cena visivel={cena === 0} x="7vw" className="z-10">
           {/* Na frente da foto, na altura da camisa: não cobre o rosto. */}
@@ -128,7 +118,7 @@ export function Abertura() {
           </p>
         </Cena>
 
-        <Cena visivel={cena === 0} y={-16} className="z-20">
+        <Cena visivel={cena === 0} y={-16} atraso={1.6} className="z-20">
           <div className="pointer-events-auto absolute inset-x-[4vw] top-18 larga:inset-x-auto larga:top-auto larga:bottom-[13svh] larga:left-[3vw] larga:w-[23vw] baixa:bottom-[4svh] baixa:w-[21rem]">
             <p className="text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.25rem,1.9vw,2rem)]/tight">
               {PERFIL.titulo}
@@ -171,8 +161,8 @@ export function Abertura() {
         <div className="sr-only">
           <h2>Carreira</h2>
           <ol>
-            {TRAJETORIA.map(({ id, titulo, lugar, situacao, texto }) => (
-              <li key={id}>
+            {TRAJETORIA.map(({ titulo, lugar, situacao, texto }) => (
+              <li key={lugar}>
                 <h3>{titulo}</h3>
                 <p>
                   {lugar}. {situacao}. {texto}
@@ -182,67 +172,56 @@ export function Abertura() {
           </ol>
         </div>
 
-        {TRAJETORIA.map(({ id, situacao, titulo, destaque, texto }, i) => (
-          <Cena
-            key={id}
-            visivel={cena === i + 1}
-            y={cena > i + 1 ? -24 : 24}
-            className="z-10"
-          >
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-[4vw] top-18 larga:inset-x-[3vw] larga:top-[51svh] larga:flex larga:justify-between baixa:top-[calc(4.25rem+27svh)] baixa:right-auto baixa:block baixa:w-[52vw]"
-            >
-              <div className="larga:w-[25vw] baixa:w-auto">
-                <p className="inline-block rounded-md bg-tinta px-2.5 py-1 text-base font-bold text-papel larga:text-[clamp(1rem,1.15vw,1.25rem)] baixa:text-sm">
-                  {situacao}
-                </p>
-                <p className="mt-2 text-xl/[1.05] font-extrabold tracking-tight text-balance min-[24rem]:text-2xl/[1.05] md:text-4xl larga:mt-4 larga:text-[clamp(1.6rem,2.9vw,3.25rem)]/[1] baixa:mt-1 baixa:text-xl/tight">
-                  {titulo}
-                </p>
-              </div>
-              <div className="mt-1.5 larga:mt-0 larga:w-[25vw] baixa:mt-1 baixa:w-auto">
-                <p className="hidden text-[clamp(1.35rem,2vw,2.25rem)]/[1.1] font-extrabold tracking-tight text-balance larga:block baixa:hidden">
-                  {destaque}
-                </p>
-                <p className="text-base/snug font-medium md:text-xl/snug larga:mt-3 larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:mt-0 baixa:text-base/snug">
-                  {texto}
-                </p>
-              </div>
+        {/* Os textos ficam sobre as camadas de areia: as alturas vêm de lib/camadas. */}
+        <div aria-hidden="true" className="pointer-events-none">
+          <Cena visivel={cena === 1} y={-16} className="z-10">
+            <div className="absolute inset-x-[4vw] top-17 larga:inset-x-[3vw] larga:top-[max(5.5rem,9svh)] baixa:top-16">
+              <p className="text-xl/tight font-extrabold tracking-tight max-[21.99rem]:text-lg/tight min-[24rem]:text-[1.375rem]/tight md:text-4xl larga:text-[clamp(1.75rem,3vw,3.5rem)]/none baixa:text-xl/tight">
+                Cada camada sustenta a de cima
+              </p>
+              <p className="mt-1 text-base/snug font-medium text-balance md:text-2xl larga:mt-3 larga:text-[clamp(1.05rem,1.35vw,1.5rem)] curta:hidden baixa:hidden">
+                Embaixo, o que já concluí. No topo, o que faço hoje.
+              </p>
             </div>
           </Cena>
-        ))}
-
-        {/* As três etapas sempre à vista: quem tem pressa não precisa passar por todas. */}
-        <Cena visivel={naCarreira} y={40} className="z-10">
-          <nav
-            aria-label="Etapas da carreira"
-            className="pointer-events-auto absolute inset-x-0 bottom-0 grid grid-cols-[1.25fr_1fr_0.75fr] bg-tinta text-papel sm:grid-cols-3"
-          >
-            {TRAJETORIA.map(({ id, aba, situacao }, i) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                aria-current={cena === i + 1 ? "step" : undefined}
-                className="relative flex min-h-14 flex-col justify-center px-[4vw] py-2 text-base/tight font-bold larga:min-h-18 larga:px-[3vw] larga:text-lg/tight baixa:min-h-11"
+          <div className="absolute inset-x-0 top-[23.5%] bottom-0 z-10 grid grid-rows-3 larga:top-[26%] curta:top-[17%] baixa:top-[30%]">
+            {TRAJETORIA.map(({ palavra, situacao, titulo, texto }, i) => (
+              <Cena
+                key={palavra}
+                visivel={cena === 1}
+                y={-28}
+                atraso={CAMADAS[i].atraso}
+                saida={0.5}
+                className={cn(
+                  "relative inset-auto flex min-h-0 flex-col justify-center px-[4vw] pt-[2svh] larga:grid larga:grid-cols-[47fr_22fr_25fr] larga:items-center larga:gap-x-[2vw] larga:px-[3vw] baixa:grid-cols-[36fr_60fr]",
+                  CAMADAS[i].cor
+                )}
               >
-                <motion.span
-                  aria-hidden="true"
-                  initial={false}
-                  animate={{ scaleX: cena === i + 1 ? 1 : 0 }}
-                  transition={{ duration: 0.9, ease: SUAVE }}
-                  className="absolute inset-x-0 top-0 h-1.5 origin-left bg-vermelho"
-                />
-                {aba}
-                <span className="hidden text-base/tight font-medium text-papel/80 sm:block baixa:hidden">
-                  {situacao}
-                </span>
-              </a>
+                <p className="order-2 text-[11vw] manchete min-[24rem]:text-[13vw] larga:order-none larga:text-[min(8.1vw,18svh)] baixa:text-[min(6.3vw,18svh)]">
+                  {palavra}
+                </p>
+                <div className="contents larga:block baixa:hidden">
+                  <p className="order-1 text-sm font-bold md:text-xl larga:text-[clamp(1rem,1.15vw,1.35rem)]">
+                    {situacao}
+                  </p>
+                  <p className="order-3 mt-1 text-lg/tight font-extrabold tracking-tight md:text-3xl larga:text-[clamp(1.25rem,1.9vw,2.25rem)]/[1.08]">
+                    {titulo}
+                  </p>
+                </div>
+                <div className="order-4">
+                  <p className="hidden text-lg/tight font-extrabold tracking-tight baixa:block">
+                    {titulo}
+                  </p>
+                  <p className="text-base/snug font-medium md:text-2xl/snug larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:text-base/snug">
+                    {texto}
+                  </p>
+                </div>
+              </Cena>
             ))}
-          </nav>
-        </Cena>
+          </div>
+        </div>
 
-        <Cena visivel={cena === TECNOLOGIA} y={24} className="z-10">
+        <Cena visivel={cena === 2} y={24} atraso={1.9} className="z-10">
           <div className="absolute inset-x-[4vw] bottom-[4svh] text-base/snug font-medium md:text-2xl/snug larga:inset-x-auto larga:bottom-[6svh] larga:left-[3vw] larga:w-[29vw] larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:bottom-[4svh] baixa:w-[45vw] baixa:text-base/snug">
             <h2 className="text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.4rem,2.2vw,2.4rem)]/tight baixa:text-lg/tight">
               {listar(TECNOLOGIAS.diaADia)} são o que eu uso todo dia no

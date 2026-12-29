@@ -15,7 +15,7 @@ Minha carreira, minhas tecnologias e meus projetos em uma página com cara de ca
 ## Destaques
 
 - **Foto em partículas**: a foto é desenhada com milhares de pontos em WebGL2 e fica presa na tela enquanto a página rola.
-  Depois da carreira, os pontos se reorganizam e formam as palavras Python e Django
+  Ao rolar, a mesma areia cai em camadas que contam a carreira e depois forma as palavras Python e Django
 - **Projetos**: uma lista em letras gigantes, em que a tela de cada projeto segue o mouse sem cobrir o nome. O texto principal
   é para qualquer pessoa, e **Como foi feito** traz as decisões técnicas
 - **Currículo em PDF**: uma página A4 para baixar, gerada a partir dos mesmos dados

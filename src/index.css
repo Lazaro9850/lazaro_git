@@ -12,6 +12,8 @@
     @slot;
   }
 }
+/* Celular em pé com pouca altura. */
+@custom-variant curta (@media (max-width: 63.99rem) and (max-height: 43rem) and (min-height: 30rem));
 @custom-variant baixa {
   @media (orientation: landscape) and (max-height: 30rem) {
     @slot;
