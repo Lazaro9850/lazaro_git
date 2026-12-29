@@ -11,13 +11,18 @@ export const PERFIL = {
   resumo: "Crio sites e sistemas. Hoje sou estagiário na MUPI Systems.",
   email: "lazaropessoal9850@gmail.com",
   telefone: "(38) 99850-4294",
-  whatsapp: `https://wa.me/5538998504294?text=${encodeURIComponent("Olá, Lázaro! Vi seu portfólio e quero conversar.")}`,
   linkedin: "https://www.linkedin.com/in/l%C3%A1zaro-cardoso-8513a1369/",
   github: "https://github.com/Lazaro9850",
   site: "https://lazaro9850.github.io/lazaro_git/",
   /** Gerado por `npm run curriculo`. */
   curriculo: `${import.meta.env.BASE_URL}curriculo-lazaro-gabriel.pdf`,
 }
+
+export const MENSAGEM = "Olá, Lázaro! Vi seu portfólio e quero conversar."
+
+/** Link que abre o WhatsApp com a mensagem já escrita. */
+export const whatsapp = (texto: string) =>
+  `https://wa.me/55${PERFIL.telefone.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`
 
 export const SECOES = [
   { id: "inicio", nome: "Início" },
@@ -54,6 +59,20 @@ export const TRAJETORIA = [
       "Formação técnica em programação, banco de dados e criação de sistemas.",
   },
 ] as const
+
+/** O que é cada uma e onde entra, para quem não é da área. */
+export const DIA_A_DIA = {
+  Python: {
+    titulo: "A linguagem em que eu programo",
+    texto:
+      "É nela que escrevo as instruções que o computador segue. Está em três dos quatro projetos daqui: Salários, DeskDeck e Beecrowd.",
+  },
+  Django: {
+    titulo: "O que leva o Python para a web",
+    texto:
+      "Já traz prontas as peças que quase todo sistema precisa, como login, banco de dados e painel de controle. É o que uso todo dia na MUPI.",
+  },
+}
 
 export const TECNOLOGIAS = {
   diaADia: ["Python", "Django"],

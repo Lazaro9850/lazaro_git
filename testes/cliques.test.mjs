@@ -53,3 +53,35 @@ for (const [nome, opcoes] of Object.entries(TELAS)) {
     await contexto.close()
   })
 }
+
+test("a mensagem escrita vai para o WhatsApp", async () => {
+  const pagina = await navegador.newPage({ reducedMotion: "reduce" })
+  pagina.setDefaultTimeout(8000)
+  await pagina.goto("http://localhost:4198/#contato")
+  await pagina.waitForTimeout(800)
+  const enviar = pagina.getByRole("link", { name: "Enviar pelo WhatsApp" })
+  const destino = async () => new URL(await enviar.getAttribute("href"))
+  assert.equal((await destino()).pathname, "/5538998504294")
+  await pagina.getByRole("button", { name: "Tenho uma vaga" }).click()
+  assert.match((await destino()).searchParams.get("text"), /vaga/)
+  await pagina.getByLabel("Sua mensagem").fill("Oi & tudo bem?")
+  assert.equal((await destino()).searchParams.get("text"), "Oi & tudo bem?")
+  await pagina.close()
+})
+
+test("o modo escuro do sistema não muda as cores", async () => {
+  const cores = async (colorScheme) => {
+    const pagina = await navegador.newPage({ colorScheme, reducedMotion: "reduce" })
+    await pagina.goto("http://localhost:4198/")
+    await pagina.waitForTimeout(800)
+    const lista = await pagina.evaluate(() =>
+      [...document.querySelectorAll("#site *")].map((e) => {
+        const { color, backgroundColor, borderColor } = getComputedStyle(e)
+        return [color, backgroundColor, borderColor].join()
+      })
+    )
+    await pagina.close()
+    return lista
+  }
+  assert.deepEqual(await cores("dark"), await cores("light"))
+})

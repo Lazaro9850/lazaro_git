@@ -22,7 +22,14 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { PERFIL, PROJETOS, SECOES, TECNOLOGIAS } from "@/dados"
+import {
+  MENSAGEM,
+  whatsapp,
+  PERFIL,
+  PROJETOS,
+  SECOES,
+  TECNOLOGIAS,
+} from "@/dados"
 import { copiarEmail } from "@/lib/acoes"
 
 const ICONES = {
@@ -94,7 +101,7 @@ export default function MenuJanela({
             <CommandItem
               keywords={["zap", "telefone", "mensagem"]}
               className={ITEM}
-              onSelect={() => abrir(PERFIL.whatsapp)}
+              onSelect={() => abrir(whatsapp(MENSAGEM))}
             >
               <MessageCircleIcon />
               WhatsApp

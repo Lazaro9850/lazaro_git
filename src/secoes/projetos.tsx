@@ -148,7 +148,7 @@ export function Projetos() {
               onBlur={() => setAtivo(null)}
               className="grid scroll-mt-14 gap-x-10 gap-y-4 border-t border-papel/30 py-7 transition-opacity duration-300 last:border-b lg:scroll-mt-20 mesa:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] mesa:items-center mesa:py-6 [&:hover_h3]:mesa:translate-x-[1.5vw] mesa:group-has-[:focus-visible]:[&:not(:focus-within,:hover)]:opacity-40 mesa:group-has-[li:hover]:[&:not(:hover)]:opacity-40"
             >
-              <h3 className="pb-[0.16em] text-[clamp(3.25rem,9.5vw,12rem)]/[0.95] manchete transition-transform duration-500 ease-out">
+              <h3 className="pb-[0.16em] text-[clamp(3.25rem,9.5vw,12rem)]/[0.95] manchete transition-transform duration-500 ease-out mesa:text-[clamp(3rem,min(9.5vw,(94vw-27.5rem)/5.2),12rem)]/[0.95]">
                 {nome}
               </h3>
               <div className="overflow-hidden rounded-md mesa:hidden">

@@ -101,14 +101,16 @@ export function Areia({ forma }: { forma: number }) {
         x.fillText(
           "Python",
           largura * 0.025,
-          altura * (celular ? 0.2 : deitado ? 0.17 : 0.14) + corpo * 0.72
+          celular
+            ? 76 + corpo * 0.7
+            : altura * (deitado ? 0.17 : 0.14) + corpo * 0.72
         )
         x.fillStyle = ROYAL
         const django = x.measureText("Django").width
         x.fillText(
           "Django",
           largura * 0.96 - django,
-          altura * (celular ? 0.5 : 0.89)
+          celular ? altura * 0.47 + corpo * 0.7 : altura * 0.89
         )
       })
       desenhista!.medir(largura, altura)

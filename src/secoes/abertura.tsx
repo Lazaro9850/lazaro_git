@@ -3,11 +3,13 @@ import { ArrowDownIcon, FileDownIcon } from "lucide-react"
 import { motion, useMotionValueEvent, useScroll } from "motion/react"
 
 import { Areia } from "@/components/areia"
-import { LinkBotao } from "@/components/link-botao"
-import { PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
+import { LinhaAcao } from "@/components/linha-acao"
+import { DIA_A_DIA, PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 import { cn } from "@/lib/utils"
 
 const NOME = "manchete absolute text-[27vw]"
+const TITULO =
+  "text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.4rem,2.2vw,2.4rem)]/tight baixa:text-lg/tight"
 const SUAVE = [0.4, 0, 0.2, 1] as const
 
 /** Cenas: 0 é o nome, 1 a carreira e 2 as tecnologias. */
@@ -115,30 +117,30 @@ export function Abertura() {
         </Cena>
 
         <Cena visivel={cena === 0} y={-16} atraso={1.6} className="z-20">
-          <div className="pointer-events-auto absolute inset-x-[4vw] top-18 larga:inset-x-auto larga:top-auto larga:bottom-[13svh] larga:left-[3vw] larga:w-[23vw] baixa:bottom-[4svh] baixa:w-[21rem]">
+          <div className="pointer-events-auto absolute inset-x-[4vw] top-18 larga:inset-x-auto larga:top-auto larga:bottom-[13svh] larga:left-[3vw] larga:w-[21vw] baixa:bottom-[4svh] baixa:w-[21rem]">
             <p className="text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.25rem,1.9vw,2rem)]/tight">
               {PERFIL.titulo}
             </p>
             <p className="mt-1 max-w-[34ch] text-lg/snug font-medium md:text-2xl/snug larga:mt-2 larga:text-[clamp(1.05rem,1.35vw,1.4rem)]/snug">
               {PERFIL.resumo}
             </p>
-            <div className="mt-3 flex gap-2 larga:mt-5 larga:flex-col larga:items-start baixa:mt-2 baixa:flex-row">
-              <LinkBotao
+            <div className="mt-2 grid grid-cols-[0.9fr_1.1fr] gap-x-2 min-[22rem]:gap-x-3 larga:mt-4 larga:grid-cols-1 baixa:mt-1 baixa:grid-cols-[0.85fr_1.15fr]">
+              <LinhaAcao
                 href="#projetos"
-                className="h-12 px-3 text-base font-bold min-[22rem]:px-4"
+                icone={<ArrowDownIcon />}
+                className="larga:text-[clamp(1.125rem,1.4vw,1.5rem)] baixa:text-base"
               >
                 Ver projetos
-              </LinkBotao>
-              <LinkBotao
+              </LinhaAcao>
+              <LinhaAcao
                 id="baixar"
                 href={PERFIL.curriculo}
                 download
-                variant="outline"
-                className="h-12 border-2 border-tinta bg-transparent px-3 text-base font-bold hover:bg-papel min-[22rem]:px-4"
+                icone={<FileDownIcon />}
+                className="larga:text-[clamp(1.125rem,1.4vw,1.5rem)] baixa:text-base"
               >
-                <FileDownIcon className="max-[21.99rem]:hidden" />
                 Baixar currículo
-              </LinkBotao>
+              </LinhaAcao>
             </div>
           </div>
           <a
@@ -211,18 +213,33 @@ export function Abertura() {
           </div>
         </div>
 
-        <Cena visivel={cena === 2} y={24} atraso={1.9} className="z-10">
-          <div className="absolute inset-x-[4vw] bottom-[4svh] text-base/snug font-medium md:text-2xl/snug larga:inset-x-auto larga:bottom-[6svh] larga:left-[3vw] larga:w-[29vw] larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:bottom-[4svh] baixa:w-[45vw] baixa:text-base/snug">
-            <h2 className="text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.4rem,2.2vw,2.4rem)]/tight baixa:text-lg/tight">
-              {listar(TECNOLOGIAS.diaADia)} são o que eu uso todo dia no
-              trabalho
-            </h2>
-            <p className="mt-3 baixa:mt-2">
-              Nos meus projetos também uso {listar(TECNOLOGIAS.nosProjetos)}.
-              Com {listar(TECNOLOGIAS.desafios)}, resolvo desafios de lógica.
+        {/* Cada palavra de areia tem a explicação ao lado, ou embaixo no celular. */}
+        <Cena
+          visivel={cena === 2}
+          y={24}
+          atraso={1.9}
+          className="z-10 text-base/snug font-medium md:text-2xl/snug larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:text-base/snug"
+        >
+          <h2 className="sr-only">Tecnologias</h2>
+          <div className="absolute inset-x-[4vw] top-[calc(4.75rem+25vw)] larga:top-[max(6.5rem,14svh)] larga:right-[3vw] larga:left-[66vw] baixa:top-[17svh] baixa:left-[50vw]">
+            <h3 className={TITULO}>{DIA_A_DIA.Python.titulo}</h3>
+            <p className="mt-1 larga:mt-3 baixa:mt-0.5">
+              {DIA_A_DIA.Python.texto}
             </p>
-            <p className="mt-2 baixa:mt-0">
-              Também conheço {listar(TECNOLOGIAS.outras)}.
+          </div>
+          <div className="absolute inset-x-[4vw] top-[calc(47svh+25vw)] larga:inset-x-auto larga:top-auto larga:bottom-[6svh] larga:left-[3vw] larga:w-[33vw] baixa:bottom-[4svh] baixa:w-[45vw]">
+            <h3 className={TITULO}>{DIA_A_DIA.Django.titulo}</h3>
+            <p className="mt-1 larga:mt-3 baixa:mt-0.5">
+              {DIA_A_DIA.Django.texto}
+            </p>
+            <p className="mt-2 border-t-2 border-tinta pt-2 larga:mt-4 larga:pt-3 baixa:hidden">
+              Também uso{" "}
+              {listar([
+                ...TECNOLOGIAS.nosProjetos,
+                ...TECNOLOGIAS.desafios,
+                ...TECNOLOGIAS.outras,
+              ])}
+              .
             </p>
           </div>
         </Cena>

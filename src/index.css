@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/archivo/wdth.css";
 
+/* O site tem um visual só: o modo escuro do sistema não muda a cor dos componentes. */
+@custom-variant dark (&:is(.dark *));
+
 /* Tela larga com mouse: só aí a prévia dos projetos pode seguir o cursor. */
 @custom-variant mesa (@media (min-width: 48rem) and (hover: hover));
 
