@@ -63,7 +63,7 @@ test("todas as teclas do teclado respondem ao mouse", async () => {
   })
   await pagina.goto("http://localhost:4198/")
   await pagina.waitForTimeout(800)
-  await pagina.evaluate(() => scrollTo({ top: innerHeight * 1.7, behavior: "instant" }))
+  await pagina.evaluate(() => scrollTo({ top: innerHeight * 2.7, behavior: "instant" }))
   // Os links da primeira tela somem de verdade: não ficam invisíveis por cima.
   await pagina.waitForFunction(
     () => [...document.querySelectorAll("#inicio a")].every((e) => e.closest("[inert]"))
@@ -82,7 +82,7 @@ test("todas as teclas do teclado respondem ao mouse", async () => {
       await pagina.mouse.move(x + (width * i) / 16, y + (height * j) / 16)
       const nome = await pagina.evaluate(async () => {
         await new Promise(requestAnimationFrame)
-        return document.querySelector("#inicio canvas:not([role=img]) + p strong")?.textContent
+        return document.querySelector("#inicio canvas:not([role=img]) + div p strong")?.textContent
       })
       if (nome) vistas.add(nome)
     }

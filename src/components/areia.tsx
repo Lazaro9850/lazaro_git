@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { useReducedMotion } from "motion/react"
+import { useReducedMotion, type MotionValue } from "motion/react"
 
 import foto from "@/img/lazaro.webp"
 import { contornos } from "@/lib/camadas"
@@ -51,22 +51,21 @@ function juntar(
   return { pos, cor, passo: texto.passo, total }
 }
 
-/** Tempo de cada troca de forma, em milissegundos. */
-const TROCA = 3000
-
 /**
  * A mesma areia em três formas: 0 é a foto, 1 são as camadas da carreira e 2 as palavras
- * Python e Django. A troca corre sozinha: parar de rolar no meio não deixa a tela em pedaços.
+ * Python e Django. `muda` diz em que ponto entre elas a areia está.
  */
-export function Areia({ forma }: { forma: number }) {
+export function Areia({
+  muda: mudanca,
+  forma,
+}: {
+  muda: MotionValue<number>
+  /** A forma mais próxima, para quem não tem WebGL. */
+  forma: number
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const alvo = useRef(forma)
   const [semWebgl, setSemWebgl] = useState(false)
   const calmo = useReducedMotion()
-
-  useEffect(() => {
-    alvo.current = forma
-  }, [forma])
 
   useEffect(() => {
     const canvas = ref.current!
@@ -84,7 +83,6 @@ export function Areia({ forma }: { forma: number }) {
     let pressa = 0
     let imagem: HTMLImageElement | null = null
     let inicio = 0
-    let muda = 0
     let anterior = 0
     let visivel = true
     let pedido = 0
@@ -188,10 +186,7 @@ export function Areia({ forma }: { forma: number }) {
       inicio ||= ms
       const tempo = Math.min(50, ms - anterior)
       anterior = ms
-      // Quem pula uma forma não espera as duas trocas inteiras.
-      const falta = alvo.current - muda
-      const passo = calmo ? 2 : (tempo / TROCA) * (Math.abs(falta) > 1 ? 2 : 1)
-      muda += Math.sign(falta) * Math.min(Math.abs(falta), passo)
+      const muda = Math.min(2, Math.max(0, mudanca.get()))
       // A areia segue o mouse com atraso, para o terreno subir e descer macio.
       const segue = 1 - Math.exp(-tempo / 140)
       if (mouse) {
@@ -261,7 +256,7 @@ export function Areia({ forma }: { forma: number }) {
       window.removeEventListener("pointerup", sair)
       document.documentElement.removeEventListener("pointerleave", sair)
     }
-  }, [calmo])
+  }, [calmo, mudanca])
 
   const descricao =
     "Lázaro Gabriel de camisa branca, com o paletó no ombro, tirando uma foto no espelho"

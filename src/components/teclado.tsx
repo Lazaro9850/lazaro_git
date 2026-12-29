@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react"
-import { useReducedMotion } from "motion/react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { Volume2Icon, VolumeXIcon } from "lucide-react"
+import { useReducedMotion, type MotionValue } from "motion/react"
 
 import { TECLADO } from "@/dados"
+import { adormecerSom, ligarSom, ouvirSom, somLigado, tocar } from "@/lib/som"
 import type { criarTeclado } from "@/lib/teclado"
 import { cn } from "@/lib/utils"
 
@@ -10,12 +12,13 @@ const ONDE = new Map(TECLADO.flat().map(({ nome, onde }) => [nome, onde]))
 /** Teclado em 3D: cada tecla é uma tecnologia e conta onde ela foi usada. */
 export function Teclado({
   perto,
-  visivel,
+  muda,
   className,
 }: {
   /** Já vale a pena baixar o 3D. */
   perto: boolean
-  visivel: boolean
+  /** Ponto da mudança de tela: o teclado se monta no fim dela. */
+  muda: MotionValue<number>
   className?: string
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -24,6 +27,7 @@ export function Teclado({
   const [falhou, setFalhou] = useState(false)
   const [tecla, setTecla] = useState<string | null>(null)
   const calmo = Boolean(useReducedMotion())
+  const som = useSyncExternalStore(ouvirSom, somLigado, () => true)
 
   useEffect(() => {
     if (!perto) return
@@ -47,19 +51,20 @@ export function Teclado({
 
   useEffect(() => {
     if (!teclado) return
-    // Na saída, espera a cena sumir para parar de desenhar.
-    const espera = setTimeout(
-      () => teclado.ligar(visivel),
-      visivel ? (calmo ? 0 : 1700) : 1200
-    )
-    return () => clearTimeout(espera)
-  }, [teclado, visivel, calmo])
+    const montar = (m: number) =>
+      teclado.montar(Math.min(1, Math.max(0, (m - 1.58) / 0.4)))
+    montar(muda.get())
+    return muda.on("change", montar)
+  }, [teclado, muda])
 
   return (
-    <div aria-hidden="true" className={cn("flex flex-col", className)}>
+    <div className={cn("flex flex-col", className)}>
       {falhou ? (
         // Sem 3D, as mesmas teclas em versão plana.
-        <div className="m-auto grid w-[min(88%,34rem)] gap-1.5 rounded-2xl bg-royal p-3">
+        <div
+          aria-hidden="true"
+          className="m-auto grid w-[min(88%,34rem)] gap-1.5 rounded-2xl bg-royal p-3"
+        >
           {TECLADO.map((fileira) => (
             <div key={fileira[0].nome} className="flex gap-1.5">
               {fileira.map(({ nome, tamanho, tom }) => (
@@ -84,19 +89,46 @@ export function Teclado({
       ) : (
         <canvas
           ref={ref}
+          aria-hidden="true"
           className="pointer-events-auto min-h-0 w-full flex-1"
         />
       )}
-      <p className="shrink-0 px-[4vw] text-center text-lg/tight font-medium md:text-2xl/tight larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/tight">
-        {tecla ? (
-          <>
-            <strong className="font-extrabold">{tecla}:</strong>{" "}
-            {ONDE.get(tecla)}
-          </>
-        ) : (
-          "Aperte uma tecla e veja onde usei"
+      <div className="flex shrink-0 items-center justify-center gap-2 px-[4vw]">
+        <p
+          aria-hidden="true"
+          className="text-lg/tight font-medium max-[22.4rem]:text-base/tight md:text-2xl/tight larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/tight baixa:text-base/tight"
+        >
+          {tecla ? (
+            <>
+              <strong className="font-extrabold">{tecla}:</strong>{" "}
+              {ONDE.get(tecla)}
+            </>
+          ) : (
+            "Aperte uma tecla e veja onde usei"
+          )}
+        </p>
+        {!falhou && (
+          <button
+            type="button"
+            aria-pressed={som}
+            aria-label="Som do teclado"
+            title={som ? "Desligar o som" : "Ligar o som"}
+            onClick={() => {
+              ligarSom(!som)
+              // Ao ligar, já toca: dá para conferir na hora.
+              if (som) adormecerSom()
+              else tocar("apertar", 1)
+            }}
+            className="pointer-events-auto grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-tinta hover:text-papel"
+          >
+            {som ? (
+              <Volume2Icon aria-hidden="true" className="size-5" />
+            ) : (
+              <VolumeXIcon aria-hidden="true" className="size-5" />
+            )}
+          </button>
         )}
-      </p>
+      </div>
     </div>
   )
 }
