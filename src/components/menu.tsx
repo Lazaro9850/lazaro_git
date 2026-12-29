@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import {
   BriefcaseIcon,
-  ShirtIcon,
+  CodeIcon,
   CopyIcon,
   FileDownIcon,
   FolderIcon,
@@ -27,7 +27,7 @@ import { copiarEmail } from "@/lib/acoes"
 
 export const SECOES = [
   { id: "carreira", nome: "Carreira", icone: BriefcaseIcon },
-  { id: "escalacao", nome: "Escalação", icone: ShirtIcon },
+  { id: "tecnologias", nome: "Tecnologias", icone: CodeIcon },
   { id: "projetos", nome: "Projetos", icone: FolderIcon },
   { id: "contato", nome: "Contato", icone: MailIcon },
 ]

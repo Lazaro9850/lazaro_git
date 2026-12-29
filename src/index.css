@@ -2,17 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource/shrikhand";
+
+/* Tela larga com mouse: só aí a prévia dos projetos pode seguir o cursor. */
+@custom-variant mesa (@media (min-width: 48rem) and (hover: hover));
 
 @theme inline {
-  --color-tinta: #1d0f3a;
+  --color-pagina: #cfd5da;
+  --color-tinta: #0a0a0a;
   --color-papel: #ffffff;
-  --color-tomate: #ff5436;
-  --color-chiclete: #ffb8dc;
-  --color-campo: #0c7a41;
-  --color-ceu: #a9dcff;
-  --color-lima: #d6f24a;
-  --font-titulo: "Shrikhand", serif;
+  --color-vermelho: #ff2e12;
   --font-heading: var(--font-sans);
   --font-sans: "Archivo Variable", sans-serif;
   --color-ring: var(--ring);
@@ -44,23 +42,23 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #1d0f3a;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #1d0f3a;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #1d0f3a;
-  --primary: #1d0f3a;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
-  --secondary: #efecf5;
-  --secondary-foreground: #1d0f3a;
-  --muted: #efecf5;
-  --muted-foreground: #5d5275;
-  --accent: #efecf5;
-  --accent-foreground: #1d0f3a;
+  --secondary: #eef0f2;
+  --secondary-foreground: #0a0a0a;
+  --muted: #eef0f2;
+  --muted-foreground: #55595e;
+  --accent: #eef0f2;
+  --accent-foreground: #0a0a0a;
   --destructive: #c22a1e;
-  --border: #d9d3e6;
-  --input: #8d82a5;
-  --ring: #1d0f3a;
+  --border: #d5d9dd;
+  --input: #83888e;
+  --ring: #0a0a0a;
   --radius: 0.75rem;
   color-scheme: light;
 }
@@ -72,113 +70,20 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
-    scroll-padding-top: 3.5rem;
   }
   body {
-    @apply bg-tinta text-foreground;
+    @apply bg-pagina text-foreground;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
 }
 
-@utility titulo {
-  font-family: var(--font-titulo);
-  font-weight: 400;
-  line-height: 0.95;
-  text-wrap: balance;
-}
-
-/* Borda serrilhada, como a de um pacotinho, na emenda entre as páginas. */
-@utility serrilha {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -13px 0 auto;
-    height: 14px;
-    background: inherit;
-    mask: conic-gradient(from 135deg at top, #000 90deg, #0000 0) 50% 0 / 28px
-      14px repeat-x;
-  }
-}
-
-/* Raios de luz atrás do pacotinho. */
-@utility raios {
-  background: repeating-conic-gradient(
-    from 4deg at var(--raio-x, 72%) 52%,
-    #ff5436 0 9deg,
-    #ff6a4d 9deg 18deg
-  );
-}
-
-/* Pontinhos de impressão antiga. */
-@utility reticula {
-  background-image: radial-gradient(
-    circle,
-    var(--ponto, #ffffff55) 32%,
-    transparent 34%
-  );
-  background-size: 7cqw 7cqw;
-}
-
-/* Metalizado das figurinhas especiais: acompanha o mouse. */
-@utility metalizado {
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 22%,
-      #ff7ad9 36%,
-      #ffe66b 45%,
-      #7affc8 54%,
-      #7ab8ff 63%,
-      transparent 78%
-    );
-    background-size: 260% 260%;
-    background-position: var(--mx, 35%) var(--my, 40%);
-    mix-blend-mode: color-dodge;
-    opacity: 0.5;
-  }
-}
-
-@utility moldura {
-  background: linear-gradient(
-    115deg,
-    #ff7ad9,
-    #ffe66b 20%,
-    #7affc8 40%,
-    #7ab8ff 60%,
-    #ff7ad9 80%,
-    #ffe66b
-  );
-  background-size: 260% 260%;
-  background-position: var(--mx, 35%) var(--my, 40%);
-}
-
-/* Feixe que passa uma vez, quando a figurinha é colada. */
-@utility feixe {
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    #ffffffcc 50%,
-    transparent 60%
-  );
-  background-size: 300% 100%;
-  animation: feixe 900ms 250ms ease-out both;
-}
-
-@keyframes feixe {
-  from {
-    background-position: 120% 0;
-  }
-  to {
-    background-position: -40% 0;
-  }
+/* Letra de manchete, usada no nome, nas tecnologias e nos projetos. */
+@utility manchete {
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
 }
 
 @media (prefers-reduced-motion: reduce) {

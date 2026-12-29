@@ -6,7 +6,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-0B1120?logo=tailwindcss&logoColor=38BDF8)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)
 
-Meu portfólio em forma de álbum de figurinhas.
+Minha carreira, minhas tecnologias e meus projetos em uma página com cara de capa de revista.
 
 **[Ver o site](https://lazaro9850.github.io/lazaro_git/)**
 
@@ -14,30 +14,24 @@ Meu portfólio em forma de álbum de figurinhas.
 
 ## Destaques
 
-O site é um álbum de figurinhas. Um pacotinho se abre na capa, e as figurinhas se colam sozinhas conforme a página rola.
-
-- **Carreira**: trabalho, faculdade e curso técnico em figurinhas metalizadas, que brilham com o mouse
-- **Escalação**: as tecnologias entram em campo como um time, com back-end na defesa e front-end nas pontas. Cada projeto
-  é uma jogada, que mostra por quais tecnologias passou
-- **Projetos**: quatro figurinhas grandes, com links para o site e o código
-- **Falta você**: quem visita faz a própria figurinha, completa o álbum e já chama no WhatsApp ou por e-mail
+- **Foto em partículas**: a foto é desenhada com milhares de pontos em WebGL2, que desviam do mouse. Ela fica presa na tela
+  enquanto a página rola, e os pontos se reorganizam até formar as palavras Python e Java
+- **Projetos**: uma lista em letras gigantes, em que a tela de cada projeto aparece seguindo o mouse
 - **Currículo em PDF**: para quem tem pressa, um botão gera uma página A4 com os mesmos dados
 - **Menu de comandos**: <kbd>Ctrl</kbd> + <kbd>K</kbd> leva a qualquer seção ou ação
 
-Funciona no celular, pelo teclado e com as animações reduzidas do sistema. Os escudos são desenhos feitos para o álbum, não
-os logotipos das instituições.
+Funciona no celular, pelo teclado e com as animações reduzidas do sistema. Sem WebGL2, a foto aparece como imagem comum.
 
 ## Estrutura
 
 ```
 src/
-├── dados.ts                textos, carreira, time e projetos: o site e o PDF saem daqui
-├── lib/album.ts            catálogo de figurinhas e quais já foram coladas
-├── secoes/                 uma página do álbum por arquivo
+├── dados.ts                textos, carreira e projetos: o site e o PDF saem daqui
+├── lib/particulas.ts       transforma desenhos em pontos e anima com WebGL2
+├── secoes/                 abertura, projetos, contato e currículo
 ├── components/
-│   ├── pacotinho.tsx       pacotinho da capa
-│   ├── figurinha.tsx       papel, brilho e espaço onde a figurinha é colada
-│   ├── arte.tsx            camisas, escudos e desenhos
+│   ├── retrato.tsx         foto em partículas da abertura
+│   ├── menu.tsx            menu de comandos
 │   └── ui/                 componentes do shadcn/ui, adaptados
 └── img/                    foto e telas dos projetos
 ```
