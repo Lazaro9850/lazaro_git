@@ -1,5 +1,7 @@
 /* Desenha a foto, as camadas e as palavras com os mesmos pontos, em WebGL2. */
 
+import { PASSOS } from "@/lib/cobra"
+
 export type Forma = {
   pos: Float32Array
   cor: Float32Array
@@ -9,13 +11,16 @@ export type Forma = {
 }
 
 const VERTICE = `#version 300 es
-in vec2 a, b, c; // foto, camadas, palavras
+in vec2 a, b; // foto, camadas
+in vec4 c; // palavras: x, y e profundidade; cobra (w > 0): distância do focinho e lado
 in vec3 ca, cb, cc;
 in float s;
 uniform vec2 tela;
 uniform vec3 mouse; // posição e força, de 0 a 1
 uniform vec4 z; // tamanho do ponto em a, b e c, raio do mouse
 uniform float entrada, muda, tempo, solto, centro; // muda vai de 0 (foto) a 2 (palavras)
+uniform vec2 via[${PASSOS}]; // caminho da cobra, em volta fechada
+uniform vec2 cobra; // onde está o focinho e o tamanho da volta, em pixels
 out vec3 cor;
 
 // Vento: correntes largas e lentas, para grãos vizinhos viajarem juntos.
@@ -30,6 +35,16 @@ vec2 vento(vec2 p, float t) {
 float suave(float x) {
   x = clamp(x, 0., 1.);
   return x * x * x * (x * (x * 6. - 15.) + 10.);
+}
+
+// Lugar (xy) e direção (zw) no caminho da cobra.
+vec4 naVia(float d) {
+  float t = fract(d / cobra.y) * float(${PASSOS});
+  int i = int(t);
+  float f = fract(t);
+  vec2 p0 = via[(i + ${PASSOS} - 1) % ${PASSOS}], p1 = via[i % ${PASSOS}], p2 = via[(i + 1) % ${PASSOS}], p3 = via[(i + 2) % ${PASSOS}];
+  vec2 k1 = p2 - p0, k2 = 2. * p0 - 5. * p1 + 4. * p2 - p3, k3 = 3. * p1 - p0 - 3. * p2 + p3;
+  return vec4(.5 * (2. * p1 + f * (k1 + f * (k2 + f * k3))), normalize(k1 + f * (2. * k2 + 3. * f * k3)));
 }
 
 void main() {
@@ -51,14 +66,21 @@ void main() {
   // Camadas para palavras: o vento passa da esquerda para a direita.
   float m2 = suave((muda - 1. - b.x / tela.x * .22 - s * .28) / .5);
   float voo = sin(m2 * 3.1416);
-  p = mix(p, c, m2);
+  vec2 alvo = c.xy;
+  float lingua = 1.;
+  if (c.w > .5) {
+    lingua = c.w > 1.5 ? smoothstep(.55, .9, sin(tempo * 2.3) * sin(tempo * .7 + 1.)) : 1.;
+    vec4 v = naVia(cobra.x - c.x * lingua);
+    alvo = v.xy + vec2(-v.w, v.z) * c.y;
+  }
+  p = mix(p, alvo, m2);
   p += vento(p + s * 60., tempo) * voo * (45. + grao * 130.) * escala;
   p += vec2(cos(ang), sin(ang)) * voo * (8. + grao * 34.) * escala;
   p.y -= voo * (20. + grao * 60.) * escala;
 
   // Alguns grãos se soltam o tempo todo e somem no caminho.
   float camada = m1 * (1. - m2);
-  float livre = step(.98, fract(s * 313.)) * solto * (1. - camada);
+  float livre = step(.98, fract(s * 313.)) * solto * (1. - camada) * (c.w > .5 ? 1. - m2 : 1.);
   float vida = fract(tempo * .09 + s * 41.);
   // Voam para o lado de fora: o paletó escuro não suja a camisa branca.
   float lado = clamp((a.x - centro) / (tela.x * .08), -1., 1.);
@@ -73,12 +95,12 @@ void main() {
 
   // Perto do mouse os pontos tremem: bem de leve na foto, mais forte nas palavras.
   float perto = max(0., 1. - distance(p, mouse.xy) / z.w) * mouse.z * (1. - camada);
-  p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., 14., m2);
+  p += vec2(cos(ang + tempo * 3.), sin(ang + tempo * 3.)) * perto * s * mix(2., c.w > .5 ? 4. : 14., m2);
 
   cor = mix(mix(ca, cb, m1), cc, m2);
   voo = max(voo, voo1);
-  gl_PointSize = mix(mix(z.x, z.y, m1), z.z, m2) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre);
-  gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., 0., 1.);
+  gl_PointSize = mix(mix(z.x, z.y, m1), z.z, m2) * smoothstep(0., .5, e) * (1. - .45 * voo) * (1. - vida * livre) * mix(1., lingua, m2);
+  gl_Position = vec4(p.x / tela.x * 2. - 1., 1. - p.y / tela.y * 2., c.z * m2, 1.);
 }`
 
 const FRAGMENTO = `#version 300 es
@@ -90,6 +112,16 @@ void main() {
   if (dot(k, k) > .25) discard;
   saida = vec4(cor, 1.);
 }`
+
+/** Números de 0 até o total, fora de ordem. */
+export function embaralhar(total: number) {
+  const ordem = Uint32Array.from({ length: total }, (_, i) => i)
+  for (let i = total - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0
+    ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
+  }
+  return ordem
+}
 
 /** Transforma um desenho em pontos, numa grade regular com leve tremor. */
 export function amostrar(
@@ -116,11 +148,7 @@ export function amostrar(
     }
   }
   const total = pontos.length / 3
-  const ordem = Uint32Array.from({ length: total }, (_, i) => i)
-  for (let i = total - 1; i > 0; i--) {
-    const j = (Math.random() * (i + 1)) | 0
-    ;[ordem[i], ordem[j]] = [ordem[j], ordem[i]]
-  }
+  const ordem = embaralhar(total)
   const pos = new Float32Array(total * 2)
   const cor = new Float32Array(total * 3)
   ordem.forEach((de, i) => {
@@ -159,8 +187,22 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
   gl.linkProgram(programa)
   if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) return null
   gl.useProgram(programa)
+  // A cobra passa na frente de umas letras e atrás de outras.
+  gl.enable(gl.DEPTH_TEST)
+  gl.depthFunc(gl.LEQUAL)
   const u = (nome: string) => gl.getUniformLocation(programa, nome)
-  const [uTela, uMouse, uZ, uEntrada, uMuda, uTempo, uSolto, uCentro] = [
+  const [
+    uTela,
+    uMouse,
+    uZ,
+    uEntrada,
+    uMuda,
+    uTempo,
+    uSolto,
+    uCentro,
+    uVia,
+    uCobra,
+  ] = [
     "tela",
     "mouse",
     "z",
@@ -169,6 +211,8 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
     "tempo",
     "solto",
     "centro",
+    "via",
+    "cobra",
   ].map(u)
   const buffers = new Map<string, WebGLBuffer>()
   let total = 0
@@ -191,7 +235,8 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.uniform2f(uTela, largura, altura)
     },
-    formas(a: Forma, b: Forma, c: Forma) {
+    formas(a: Forma, b: Forma, c: Forma, via: Float32Array) {
+      gl.uniform2fv(uVia, via)
       total = Math.max(a.total, b.total, c.total)
       const escala = Math.min(devicePixelRatio, 2)
       tamanhos = [a.passo, b.passo, c.passo].map((passo) =>
@@ -199,7 +244,7 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       )
       enviar("a", repetir(a.pos, total, 2), 2)
       enviar("b", repetir(b.pos, total, 2), 2)
-      enviar("c", repetir(c.pos, total, 2), 2)
+      enviar("c", repetir(c.pos, total, 4), 4)
       enviar("ca", repetir(a.cor, total, 3), 3)
       enviar("cb", repetir(b.cor, total, 3), 3)
       enviar("cc", repetir(c.cor, total, 3), 3)
@@ -214,7 +259,10 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       /** Posição e força, de 0 a 1. */
       mouse: [number, number, number]
       raio: number
+      /** Onde está o focinho da cobra e o tamanho da volta. */
+      cobra: [number, number]
     }) {
+      gl.uniform2f(uCobra, ...q.cobra)
       gl.uniform1f(uEntrada, q.entrada)
       gl.uniform1f(uMuda, q.muda)
       gl.uniform1f(uTempo, q.tempo)
@@ -222,7 +270,7 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.uniform1f(uCentro, q.centro)
       gl.uniform3f(uMouse, ...q.mouse)
       gl.uniform4f(uZ, tamanhos[0], tamanhos[1], tamanhos[2], q.raio)
-      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.drawArrays(gl.POINTS, 0, total)
     },
   }

@@ -3,7 +3,13 @@ import { useReducedMotion } from "motion/react"
 
 import foto from "@/img/lazaro.webp"
 import { contornos } from "@/lib/camadas"
-import { amostrar, criarDesenhista } from "@/lib/particulas"
+import { caminho, graos, profundidade, type Palavras } from "@/lib/cobra"
+import {
+  amostrar,
+  criarDesenhista,
+  embaralhar,
+  type Forma,
+} from "@/lib/particulas"
 
 const MARINHO = "#081433"
 const ROYAL = "#2450e0"
@@ -18,6 +24,31 @@ async function carregar() {
     document.fonts.load('900 100px "Archivo Variable"', "Python"),
   ])
   return imagem
+}
+
+/** Junta as palavras e a cobra em uma forma só, com a ordem misturada. */
+function juntar(
+  texto: Forma,
+  palavras: Palavras,
+  cobra: ReturnType<typeof graos>
+): Forma {
+  const daCobra = cobra.pos.length / 4
+  const total = texto.total + daCobra
+  const pos = new Float32Array(total * 4)
+  const cor = new Float32Array(total * 3)
+  const ordem = embaralhar(total)
+  for (let i = 0; i < texto.total; i++) {
+    const x = texto.pos[i * 2]
+    const y = texto.pos[i * 2 + 1]
+    pos.set([x, y, profundidade(palavras, x, y), 0], ordem[i] * 4)
+    cor.set(texto.cor.subarray(i * 3, i * 3 + 3), ordem[i] * 3)
+  }
+  for (let i = 0; i < daCobra; i++) {
+    const vai = ordem[texto.total + i]
+    pos.set(cobra.pos.slice(i * 4, i * 4 + 4), vai * 4)
+    cor.set(cobra.cor.slice(i * 3, i * 3 + 3), vai * 3)
+  }
+  return { pos, cor, passo: texto.passo, total }
 }
 
 /** Tempo de cada troca de forma, em milissegundos. */
@@ -46,6 +77,10 @@ export function Areia({ forma }: { forma: number }) {
     }
     let largura = 0
     let centro = 0
+    let volta = 1
+    let comeco = 0
+    let focinho = 0
+    let pressa = 0
     let imagem: HTMLImageElement | null = null
     let inicio = 0
     let muda = 0
@@ -91,30 +126,59 @@ export function Areia({ forma }: { forma: number }) {
           x.fill(new Path2D(caminho))
         }
       })
-      const texto = amostrar(largura, altura, maximo, (x) => {
-        const corpo = celular
-          ? largura * 0.25
-          : Math.min(largura * (deitado ? 0.12 : 0.175), altura * 0.33)
+      // Python e Django têm seis letras e a mesma largura: ficam uma sobre a outra.
+      const corpo = celular
+        ? largura * 0.255
+        : Math.min(largura * 0.2, (altura - (deitado ? 72 : 110)) / 2.1)
+      const passoLinha = corpo * (celular ? 1.8 : deitado ? 1.02 : 1.14)
+      const alto = passoLinha + corpo * 0.92
+      const barra = celular || deitado ? 56 : 72
+      const primeiro = barra + (altura - barra - alto) / 2
+      const palavras: Palavras = {
+        x: 0,
+        largura: 0,
+        corpo,
+        topos: [primeiro, primeiro + passoLinha],
+        raio: corpo * (celular ? 0.1 : 0.078),
+      }
+      const texto = amostrar(largura, altura, maximo * 0.7, (x) => {
         x.font = `900 ${corpo}px "Archivo Variable"`
         x.letterSpacing = `${-0.065 * corpo}px`
+        // Mede a tinta, sem os respiros das letras: a cobra se guia por ela.
+        const python = x.measureText("Python")
+        const django = x.measureText("Django")
+        palavras.largura =
+          python.actualBoundingBoxLeft + python.actualBoundingBoxRight
+        palavras.x = (largura - palavras.largura) / 2
         x.fillStyle = MARINHO
         x.fillText(
           "Python",
-          largura * 0.025,
-          celular
-            ? 76 + corpo * 0.7
-            : altura * (deitado ? 0.17 : 0.14) + corpo * 0.72
+          palavras.x + python.actualBoundingBoxLeft,
+          palavras.topos[0] + corpo * 0.7
         )
         x.fillStyle = ROYAL
-        const django = x.measureText("Django").width
         x.fillText(
           "Django",
-          largura * 0.96 - django,
-          celular ? altura * 0.47 + corpo * 0.7 : altura * 0.89
+          palavras.x + django.actualBoundingBoxLeft,
+          palavras.topos[1] + corpo * 0.7
         )
       })
+      const via = caminho(palavras, celular ? { largura, altura } : undefined)
+      volta = via.total
+      // A cobra aparece já costurando as duas palavras.
+      comeco = celular ? 0.5 : 0.42
+      const cobra = graos(
+        palavras.raio,
+        volta * (celular ? 0.6 : 0.72),
+        texto.passo
+      )
       desenhista!.medir(largura, altura)
-      desenhista!.formas(pessoa, terreno, texto)
+      desenhista!.formas(
+        pessoa,
+        terreno,
+        juntar(texto, palavras, cobra),
+        via.pontos
+      )
     }
 
     function quadro(ms: number) {
@@ -134,7 +198,12 @@ export function Areia({ forma }: { forma: number }) {
         toque[1] += (mouse[1] - toque[1]) * puxa
       }
       toque[2] += ((mouse ? 1 : 0) - toque[2]) * segue
+      // Mexer o mouse apressa a cobra. Cada volta leva uns 40 segundos.
+      pressa *= Math.exp(-tempo / 900)
+      if (!calmo && muda > 1)
+        focinho = (focinho + (tempo / 40000) * volta * (1 + pressa * 3)) % volta
       desenhista!.quadro({
+        cobra: [focinho + volta * comeco, volta],
         entrada: calmo ? 1 : limitar((ms - inicio) / 2800),
         muda,
         tempo: calmo ? 0 : ms / 1000,
@@ -155,6 +224,7 @@ export function Areia({ forma }: { forma: number }) {
     const mover = (evento: PointerEvent) => {
       const { left, top } = canvas.getBoundingClientRect()
       mouse = [evento.clientX - left, evento.clientY - top]
+      pressa = Math.min(1, pressa + 0.04)
     }
     const sair = () => (mouse = null)
     const redimensionar = new ResizeObserver(() => {
@@ -201,6 +271,16 @@ export function Areia({ forma }: { forma: number }) {
           )
         )}
       </svg>
+    )
+  }
+  if (semWebgl && forma === 2) {
+    return (
+      <p
+        aria-hidden="true"
+        className="absolute inset-0 grid content-center justify-center text-[min(25vw,38svh)] manchete text-tinta"
+      >
+        Python <span className="text-royal">Django</span>
+      </p>
     )
   }
   if (semWebgl) {

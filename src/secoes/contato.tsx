@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useId, useState, type ComponentProps } from "react"
 import {
   ArrowUpRightIcon,
   CopyIcon,
@@ -11,7 +11,7 @@ import {
 import { LinhaAcao } from "@/components/linha-acao"
 import { MENSAGEM, PERFIL, whatsapp } from "@/dados"
 import rosto from "@/img/rosto.webp"
-import { copiarEmail } from "@/lib/acoes"
+import { copiarEmail, copiarTelefone } from "@/lib/acoes"
 import { cn } from "@/lib/utils"
 
 const ASSUNTOS = [
@@ -22,10 +22,6 @@ const ASSUNTOS = [
   {
     nome: "Tenho um projeto",
     texto: "Olá, Lázaro! Vi seu portfólio e quero falar sobre um projeto.",
-  },
-  {
-    nome: "Só quero dizer oi",
-    texto: "Oi, Lázaro! Vi seu portfólio e gostei.",
   },
 ]
 
@@ -102,6 +98,32 @@ function Conversa() {
   )
 }
 
+/** Contato com um botão ao lado que copia o texto. */
+function LinhaCopiar({
+  nome,
+  copiar,
+  ...props
+}: ComponentProps<typeof LinhaAcao> & { nome: string; copiar: () => void }) {
+  return (
+    <div className="flex items-stretch gap-1 sm:gap-2">
+      <LinhaAcao
+        tom="escuro"
+        className={`${LINHA} min-w-0 flex-1`}
+        {...props}
+      />
+      <button
+        type="button"
+        aria-label={nome}
+        onClick={copiar}
+        className="flex min-w-11 items-center justify-center gap-2 border-b-2 border-papel/50 px-2 text-base font-bold transition-colors duration-300 hover:bg-papel hover:text-tinta"
+      >
+        <CopyIcon aria-hidden="true" className="size-5" />
+        <span className="hidden sm:inline">Copiar</span>
+      </button>
+    </div>
+  )
+}
+
 export function Contato() {
   return (
     <section
@@ -120,34 +142,23 @@ export function Contato() {
         <Conversa />
       </div>
       <div className="lg:self-start">
-        <LinhaAcao
-          tom="escuro"
+        <LinhaCopiar
           href={`tel:+55${PERFIL.telefone.replace(/\D/g, "")}`}
           icone={<PhoneIcon />}
-          className={LINHA}
+          nome="Copiar telefone"
+          copiar={copiarTelefone}
         >
           {PERFIL.telefone}
-        </LinhaAcao>
-        <div className="flex items-stretch gap-1 sm:gap-2">
-          <LinhaAcao
-            tom="escuro"
-            href={`mailto:${PERFIL.email}`}
-            icone={<MailIcon />}
-            className={`${LINHA} min-w-0 flex-1`}
-          >
-            {PERFIL.email.split("@")[0]}
-            <wbr />@{PERFIL.email.split("@")[1]}
-          </LinhaAcao>
-          <button
-            type="button"
-            aria-label="Copiar e-mail"
-            onClick={copiarEmail}
-            className="flex min-w-11 items-center justify-center gap-2 border-b-2 border-papel/50 px-2 text-base font-bold transition-colors duration-300 hover:bg-papel hover:text-tinta"
-          >
-            <CopyIcon aria-hidden="true" className="size-5" />
-            <span className="hidden sm:inline">Copiar</span>
-          </button>
-        </div>
+        </LinhaCopiar>
+        <LinhaCopiar
+          href={`mailto:${PERFIL.email}`}
+          icone={<MailIcon />}
+          nome="Copiar e-mail"
+          copiar={copiarEmail}
+        >
+          {PERFIL.email.split("@")[0]}
+          <wbr />@{PERFIL.email.split("@")[1]}
+        </LinhaCopiar>
         <LinhaAcao
           tom="escuro"
           href={PERFIL.curriculo}

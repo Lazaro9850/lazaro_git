@@ -4,12 +4,10 @@ import { motion, useMotionValueEvent, useScroll } from "motion/react"
 
 import { Areia } from "@/components/areia"
 import { LinhaAcao } from "@/components/linha-acao"
-import { DIA_A_DIA, PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
+import { PERFIL, TECNOLOGIAS, TRAJETORIA } from "@/dados"
 import { cn } from "@/lib/utils"
 
 const NOME = "manchete absolute text-[27vw]"
-const TITULO =
-  "text-xl/tight font-extrabold tracking-tight text-balance md:text-3xl larga:text-[clamp(1.4rem,2.2vw,2.4rem)]/tight baixa:text-lg/tight"
 const SUAVE = [0.4, 0, 0.2, 1] as const
 
 /** Cenas: 0 é o nome, 1 a carreira e 2 as tecnologias. */
@@ -213,36 +211,19 @@ export function Abertura() {
           </div>
         </div>
 
-        {/* Cada palavra de areia tem a explicação ao lado, ou embaixo no celular. */}
-        <Cena
-          visivel={cena === 2}
-          y={24}
-          atraso={1.9}
-          className="z-10 text-base/snug font-medium md:text-2xl/snug larga:text-[clamp(1.05rem,1.35vw,1.5rem)]/snug baixa:text-base/snug"
-        >
-          <h2 className="sr-only">Tecnologias</h2>
-          <div className="absolute inset-x-[4vw] top-[calc(4.75rem+25vw)] larga:top-[max(6.5rem,14svh)] larga:right-[3vw] larga:left-[66vw] baixa:top-[17svh] baixa:left-[50vw]">
-            <h3 className={TITULO}>{DIA_A_DIA.Python.titulo}</h3>
-            <p className="mt-1 larga:mt-3 baixa:mt-0.5">
-              {DIA_A_DIA.Python.texto}
-            </p>
-          </div>
-          <div className="absolute inset-x-[4vw] top-[calc(47svh+25vw)] larga:inset-x-auto larga:top-auto larga:bottom-[6svh] larga:left-[3vw] larga:w-[33vw] baixa:bottom-[4svh] baixa:w-[45vw]">
-            <h3 className={TITULO}>{DIA_A_DIA.Django.titulo}</h3>
-            <p className="mt-1 larga:mt-3 baixa:mt-0.5">
-              {DIA_A_DIA.Django.texto}
-            </p>
-            <p className="mt-2 border-t-2 border-tinta pt-2 larga:mt-4 larga:pt-3 baixa:hidden">
-              Também uso{" "}
-              {listar([
-                ...TECNOLOGIAS.nosProjetos,
-                ...TECNOLOGIAS.desafios,
-                ...TECNOLOGIAS.outras,
-              ])}
-              .
-            </p>
-          </div>
-        </Cena>
+        {/* As palavras e a cobra são areia: aqui fica só o texto para leitores de tela. */}
+        <div className="sr-only">
+          <h2>Tecnologias</h2>
+          <p>
+            No dia a dia, {listar(TECNOLOGIAS.diaADia)}. Também{" "}
+            {listar([
+              ...TECNOLOGIAS.nosProjetos,
+              ...TECNOLOGIAS.desafios,
+              ...TECNOLOGIAS.outras,
+            ])}
+            .
+          </p>
+        </div>
       </div>
     </section>
   )

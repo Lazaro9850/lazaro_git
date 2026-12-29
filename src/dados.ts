@@ -60,20 +60,6 @@ export const TRAJETORIA = [
   },
 ] as const
 
-/** O que é cada uma e onde entra, para quem não é da área. */
-export const DIA_A_DIA = {
-  Python: {
-    titulo: "A linguagem em que eu programo",
-    texto:
-      "É nela que escrevo as instruções que o computador segue. Está em três dos quatro projetos daqui: Salários, DeskDeck e Beecrowd.",
-  },
-  Django: {
-    titulo: "O que leva o Python para a web",
-    texto:
-      "Já traz prontas as peças que quase todo sistema precisa, como login, banco de dados e painel de controle. É o que uso todo dia na MUPI.",
-  },
-}
-
 export const TECNOLOGIAS = {
   diaADia: ["Python", "Django"],
   nosProjetos: ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Git"],
