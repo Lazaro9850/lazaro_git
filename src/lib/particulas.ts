@@ -181,10 +181,30 @@ export function amostrar(
   return { pos, cor, passo, total }
 }
 
-/** Repete os pontos de uma forma até chegar ao total pedido. */
-function repetir(dados: Float32Array, total: number, por: number) {
-  const saida = new Float32Array(total * por)
-  for (let i = 0; i < saida.length; i++) saida[i] = dados[i % dados.length]
+/** Tamanho das regiões da tela usadas na ordem de desenho, em pixels. */
+const REGIAO = 32
+
+/**
+ * Ordem de desenho: os grãos vizinhos nas camadas, que ocupam a tela inteira, ficam juntos.
+ * Pular de um canto a outro a cada grão deixava a passagem umas vinte vezes mais pesada.
+ */
+function ordenar(pos: Float32Array, total: number) {
+  const chave = Float64Array.from({ length: total }, (_, i) => {
+    const j = (i * 2) % pos.length
+    const regiao =
+      ((pos[j + 1] / REGIAO) | 0) * 4096 + ((pos[j] / REGIAO) | 0)
+    return regiao * 2 ** 20 + i
+  })
+  return Uint32Array.from(chave.sort(), (n) => n % 2 ** 20)
+}
+
+/** Põe os pontos de uma forma na ordem pedida e repete os que faltarem. */
+function arrumar(dados: Float32Array, ordem: Uint32Array, por: number) {
+  const saida = new Float32Array(ordem.length * por)
+  ordem.forEach((de, i) => {
+    for (let k = 0; k < por; k++)
+      saida[i * por + k] = dados[(de * por + k) % dados.length]
+  })
   return saida
 }
 
@@ -270,12 +290,13 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       tamanhos = [a.passo, b.passo, c.passo].map((passo) =>
         Math.max(1.5, passo * 2.3 * escala)
       )
-      enviar("a", repetir(a.pos, total, 2), 2)
-      enviar("b", repetir(b.pos, total, 2), 2)
-      enviar("c", repetir(c.pos, total, 4), 4)
-      enviar("ca", repetir(a.cor, total, 3), 3)
-      enviar("cb", repetir(b.cor, total, 3), 3)
-      enviar("cc", repetir(c.cor, total, 3), 3)
+      const ordem = ordenar(b.pos, total)
+      enviar("a", arrumar(a.pos, ordem, 2), 2)
+      enviar("b", arrumar(b.pos, ordem, 2), 2)
+      enviar("c", arrumar(c.pos, ordem, 4), 4)
+      enviar("ca", arrumar(a.cor, ordem, 3), 3)
+      enviar("cb", arrumar(b.cor, ordem, 3), 3)
+      enviar("cc", arrumar(c.cor, ordem, 3), 3)
       enviar("s", Float32Array.from({ length: total }, Math.random), 1)
     },
     quadro(q: {
@@ -299,7 +320,8 @@ export function criarDesenhista(canvas: HTMLCanvasElement) {
       gl.uniform3f(uMouse, ...q.mouse)
       gl.uniform4f(uZ, tamanhos[0], tamanhos[1], tamanhos[2], q.raio)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      gl.depthFunc(gl.LEQUAL)
+      // Até as camadas, tudo está na mesma distância: não pinta duas vezes o mesmo lugar.
+      gl.depthFunc(q.muda <= 1 ? gl.LESS : gl.LEQUAL)
       gl.uniform1f(uSombra, 0)
       gl.drawArrays(gl.POINTS, 0, total)
       if (q.muda <= 1) return

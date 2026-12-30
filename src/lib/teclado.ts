@@ -1,7 +1,6 @@
 /* Teclado em 3D com as tecnologias. Só é baixado quando a pessoa está perto dele. */
 
 import * as T from "three"
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
 
 import type { TomTecla } from "@/dados"
@@ -74,11 +73,13 @@ export async function criarTeclado(
   await respirar()
   const cena = new T.Scene()
   const camera = new T.PerspectiveCamera(28, 1, 0.1, 100)
-  const gerador = new T.PMREMGenerator(tela)
-  cena.environment = gerador.fromScene(new RoomEnvironment(), 0.04).texture
-  cena.environmentIntensity = 0.6
-  gerador.dispose()
-  await respirar()
+  // A luz de um estúdio, mais forte em cima e na frente. Um ambiente com reflexos ficaria quase
+  // igual, mas prepará-lo travava a página por até 400 ms na primeira visita.
+  const estudio = new T.HemisphereLight("#fff", "#fff", 1)
+  estudio.color.setScalar(3.8)
+  estudio.groundColor.setScalar(0.9)
+  estudio.position.set(0, 1, 1)
+  cena.add(estudio)
   const sol = new T.DirectionalLight("#fff", 2)
   sol.position.set(-5, 10, 5)
   sol.castShadow = true
@@ -301,7 +302,6 @@ export async function criarTeclado(
         item.material.map?.dispose()
         item.material.dispose()
       })
-      cena.environment?.dispose()
       tela.dispose()
     },
   }

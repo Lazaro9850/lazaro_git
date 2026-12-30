@@ -75,6 +75,7 @@ export function Areia({
       return
     }
     let largura = 0
+    let altura = 0
     let centro = 0
     let volta = 1
     let comeco = 0
@@ -92,8 +93,11 @@ export function Areia({
 
     function montar() {
       if (!imagem) return
+      // O aviso de tamanho também chega ao abrir a página, sem nada ter mudado.
+      if (largura === canvas.clientWidth && altura === canvas.clientHeight)
+        return
       largura = canvas.clientWidth
-      const altura = canvas.clientHeight
+      altura = canvas.clientHeight
       const deitado = altura < 480 && largura > altura
       const celular = largura < 1024 && !deitado
       const maximo = celular ? 80000 : 170000
