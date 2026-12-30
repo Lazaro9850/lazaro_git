@@ -122,3 +122,33 @@ test("o modo escuro do sistema não muda as cores", async () => {
   }
   assert.deepEqual(await cores("dark"), await cores("light"))
 })
+
+test("a prévia do último projeto não fica atrás do contato", async () => {
+  const pagina = await navegador.newPage({
+    viewport: { width: 1366, height: 700 },
+    reducedMotion: "reduce",
+  })
+  await pagina.goto("http://localhost:4198/")
+  await pagina.waitForTimeout(800)
+  // A linha no alto da tela faz a prévia abrir para baixo, em cima do contato.
+  await pagina.evaluate(() => {
+    const linha = document.querySelector("#projetos li:last-child")
+    scrollTo({ top: linha.getBoundingClientRect().top + scrollY - 80, behavior: "instant" })
+  })
+  await pagina.mouse.move(800, 120)
+  await pagina.mouse.move(805, 125)
+  await pagina.waitForTimeout(1200)
+  const { alcanca, aparece } = await pagina.evaluate(() => {
+    const previa = document.querySelector("#projetos > div[aria-hidden]")
+    // A prévia ignora o mouse; aqui precisa responder para saber quem está na frente.
+    previa.style.pointerEvents = "auto"
+    const { left, bottom, width } = previa.firstElementChild.getBoundingClientRect()
+    return {
+      alcanca: bottom > document.getElementById("contato").getBoundingClientRect().top + 20,
+      aparece: previa.contains(document.elementFromPoint(left + width / 2, bottom - 15)),
+    }
+  })
+  assert.ok(alcanca, "a prévia deveria chegar até o contato")
+  assert.ok(aparece, "o contato está cobrindo a prévia")
+  await pagina.close()
+})

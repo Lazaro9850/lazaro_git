@@ -107,11 +107,12 @@ export function Projetos() {
   }, [posicionar])
 
   return (
+    // Acima do contato (z-10): a prévia do último projeto passa por cima dele.
     <section
       ref={secao}
       id="projetos"
       aria-labelledby="titulo-projetos"
-      className="relative z-10 bg-tinta px-[4vw] py-24 text-papel md:px-[3vw] lg:py-28"
+      className="relative z-20 bg-tinta px-[4vw] py-24 text-papel md:px-[3vw] lg:py-28"
     >
       <h2 id="titulo-projetos" className="mb-8 text-2xl font-bold md:text-3xl">
         Projetos que eu fiz
